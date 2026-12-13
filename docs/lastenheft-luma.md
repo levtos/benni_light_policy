@@ -163,7 +163,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - Wetterregel R10 entfällt.
 
 ### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
-- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, künftige) hat einen einstellbaren Standard: *Standard* (normale Kette), *Movie Time* oder eine Palette. Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
+- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard: *Standard* (normale Kette), *Movie Time* oder eine Palette. Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
 - Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
 - Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
 - Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
@@ -171,6 +171,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - **Movie Time läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
 - Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
+- **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst eine Palette zugeordnet wird (z. B. Geburtstagslied). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
 - **Manuelle Ausnahme** (Lampe von Hand verändert, Prisma meldet „manuell“) endet **nur** durch Gegentaste im Raum, Sleep oder Anwesenheit „wirklich weg“. Dunkelwerden und stärkere Regeln beenden sie **nicht**. Bei Eltern zählt nicht als weg.
@@ -304,7 +305,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O1 | ~~Raumtaster × Sleep-Beginn~~ **entschieden 13.12.: B** (Schlafbeginn schaltet aus; „an“ während Sleep = Nachtlicht mit Timer, §5.4) | erledigt |
 | O12 | Idee Benni 13.12.: Bewegung im Flur (Weg zum Bad) könnte den Nachtlicht-Timer verlängern. Nicht beschlossen; erst prüfen, ob der Timer allein reicht. | Idee, später |
 | O2 | Titel/Phase/beides für Gaming-Zuordnung ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) | vertagt |
-| O3 | Musik-Regel hat keinen Eingang mehr (HomePods nicht mehr Medienklasse); behalten, umbauen oder streichen | Benni (Verhalten) |
+| O3 | ~~Musik-Regel~~ **entschieden 13.12.: B** (HomePods als normale Quelle, §5.3) | erledigt |
 | O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
 | O5 | Prisma-Bedarfsliste §3 gegen den echten Prisma-Stand prüfen | BELEG, vor jedem Auftrag |
 | O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
