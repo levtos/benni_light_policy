@@ -178,13 +178,15 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - **Herkunft noch unklar** (Prisma meldet „unknown“, solange die Zuordnung läuft): Auf dieser einen Lampe überstimmt Luma nichts automatisch. Korrigiert Prisma die Herkunft nachträglich, wird das berücksichtigt, ohne eine berechtigte manuelle Ausnahme versehentlich zu löschen. Eine fehlgeschlagene Herkunftsanmeldung wird als Fehler protokolliert; ein danach bestätigtes „manuell“ gilt als manuell (KA K6).
 - Bei laufendem Farbwechsel steigt **nur die betroffene Lampe** aus und kommt nach Ende der Ausnahme wieder rein. Ausgefallene Lampe: draußen, solange Prisma „nicht erreichbar“ meldet. Sind alle draußen, endet der Ablauf.
 - **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
-  - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe, Movie Time und Sleep. Hält bis „aus“. Ist **kein Wach-Signal**; nachts kommt das Licht der Nacht-Phase.
+  - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe und Movie Time. Hält bis „aus“. Ist **kein Wach-Signal**.
+  - **Schlafbeginn beendet die Überstimmung** (Benni 13.12., O1 = B): Wer abends „an“ gedrückt hat und mit dem Bettschalter schlafen geht, bekommt wie gewohnt Hard-Off.
+  - **„an“ während Sleep = Nachtlicht mit Timer** (Benni 13.12.): kein Wach-Signal, Sleep bleibt bestehen. Es kommt ein eigenes **Nachtlicht** (einstellbar; Standardvorschlag warmweiß, sehr gedimmt) statt des normalen Lichts der Nacht-Tagesphase, und es geht nach einem Timer sanft wieder aus (Standard **3 min**, einstellbar; erneutes Drücken startet den Timer neu). Gedacht für den Gang zur Toilette. Ersetzt die Folge aus Frage 2 vom 08.12. („bei Sleep gilt das Helligkeitsprofil der Nacht-Phase“).
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
   - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Movie Time zurück, kein Auto-Ende.
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
 
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
-- **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung (Ausnahme Raumtaster, siehe §5.4 und OFFEN O1). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
+- **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
 - **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
 - **Waking:** alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen das normale Tagesphasenmodell (Jahreszeit-Palette, optional eigene Waking-Palette) mit sanftem Einschalten. Waking ignoriert Raum dunkel.
 - **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
@@ -299,7 +301,8 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 
 | # | Punkt | Art |
 |---|---|---|
-| O1 | **Raumtaster „an“ × Sleep-Beginn:** Hält die Überstimmung, wenn Sleep *danach* beginnt (Bettschalter), bleibt das Licht dann an, bis „aus“ gedrückt wird? Wortlaut 08.12. sagt ja; P4-64 sagt Hard-Off auch gegen manuell. | Benni (Verhalten) |
+| O1 | ~~Raumtaster × Sleep-Beginn~~ **entschieden 13.12.: B** (Schlafbeginn schaltet aus; „an“ während Sleep = Nachtlicht mit Timer, §5.4) | erledigt |
+| O12 | Idee Benni 13.12.: Bewegung im Flur (Weg zum Bad) könnte den Nachtlicht-Timer verlängern. Nicht beschlossen; erst prüfen, ob der Timer allein reicht. | Idee, später |
 | O2 | Titel/Phase/beides für Gaming-Zuordnung ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) | vertagt |
 | O3 | Musik-Regel hat keinen Eingang mehr (HomePods nicht mehr Medienklasse); behalten, umbauen oder streichen | Benni (Verhalten) |
 | O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
