@@ -1,0 +1,305 @@
+# Lastenheft Luma – gemeinsames Licht-Plugin für Kaleido
+
+> **Stand:** 13.12.2026 · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
+> **Was das ist:** Die Zusammenführung aller bisher getroffenen Licht-Entscheidungen in **einem** Dokument. Neu entschieden wird hier nichts. Wo sich Quellen widersprechen, gilt die jüngste Entscheidung von Benni. Das ist jeweils vermerkt.
+> **Name:** „Luma“ ist der Name aus dem Weltenbuch (`control/docs/herde/weltenbuch.md`) für das zusammengelegte Plugin aus Funkel und Pinsel (Kaleido K2). Eine technische Umbenennung von Repos ist damit nicht freigegeben.
+> **Ablage:** vorerst hier im Repo `benni_light_policy` (heutige Light Policy, Vorläufer von Funkel). Wenn das neue Luma-Repo entsteht, zieht das Dokument dorthin um.
+
+## 0. Quellen und Vorrang
+
+| Kürzel | Quelle | Stand |
+|---|---|---|
+| F56 | [Arbeitsbasis Funkel #56](https://github.com/levtos/benni_light_policy/issues/56) mit allen Kommentaren | 08.12.2026 |
+| P36 | [Arbeitsbasis Pinsel #36](https://github.com/levtos/benni_scene_presets/issues/36) mit allen Kommentaren | 08.12.2026 |
+| SH | [Screen Harmony #57](https://github.com/levtos/benni_light_policy/issues/57) | 13.12.2026 |
+| KA | [Kaleido-Entscheidungsakte](https://github.com/levtos/kaleido/blob/main/docs/entscheidungsakte.md) (K1–K22, G1–G7, V1, E+) | 10.12.2026 |
+| AK | Pinsel/Funkel-Entscheidungsakte 07.12.2026 (`quellenarchiv/entscheidungsakten/`) | 07.12.2026 |
+| P4-64 | Phase-4-Entscheidungsprotokoll, Licht (`quellenarchiv/final/`) | 01.10.2026, angepasst 08.12.2026 |
+
+**Vorrang bei Widerspruch:** jüngere Benni-Entscheidung vor älterer; Kaleido-Akte vor den Arbeitsbasen, wo sie denselben Punkt regelt (z. B. K2 ersetzt „zwei Plugins“).
+
+Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELEG** technisch zu prüfen, keine Betreiberfrage · **BEDINGT** nur nach bestandenem Gate.
+
+---
+
+## 1. Zweck und Abgrenzung
+
+**Luma macht das Licht in der Wohnung:** Es entscheidet, *wann* welche Lampen *wie* leuchten (früher Funkel), und es gestaltet, *wie* Farben und Weißtöne aussehen (früher Pinsel). Ein Plugin, eine Oberfläche, ein Besitzer aller Licht-Entitäten (KA K2).
+
+| Luma besitzt | Luma besitzt nicht |
+|---|---|
+| Lichtregeln (Prioritätskette, Tagesphase, Kino, Gaming, Wecken, Sleep, Raumtaster) | Wahrheiten über die Welt → **Prisma** (Tagesphase, Anwesenheit, Schlaf, Raum dunkel, Lichtgruppen, Medien, manuell/automatisch) |
+| Gestaltung (Farbkatalog, Geräteprofile, Farbpaletten, Kelvin-Definitionen) | Senden an HA → **gemeinsamer Sendeweg im Kaleido-Kern** (Anmeldung bei Prisma, Journal, Rückmeldung) |
+| Abläufe (sanftes Ein/Aus, Wechsel, Farbwechsel, Wecklicht-Verlauf) | Steckdosen inkl. Bias Light → **Pluggy** (eigenes kleines Plugin, F56 Frage 5) |
+| Einrichtung, Farbtest, Simulation des eigenen Plugins | RGB-Ring → **Benachrichtigungen** (eigener Eintrag, nicht Luma) |
+| Begründung jeder Entscheidung (Warum-Ansicht) | Wahrheiten anderer Plugins: Luma liest nur Prisma, nie Ausgaben anderer Plugins (KA K1) |
+
+**Grundsätze, die für alles gelten** (KA):
+- **G1** Luma arbeitet nur mit logischen Referenzen. Welche HA-Entität dahintersteckt, steht in Prisma.
+- **G2** Erst alle benötigten Prisma-Verträge bereitstellen und prüfen, dann das Regelwerk bauen (siehe §3).
+- **G3** Jeder Zahlenwert in diesem Dokument ist ein **änderbarer Standardwert** in der Oberfläche, nie fest im Code.
+- **G4** Fehler werden dort protokolliert, wo sie auftreten; sichtbar an Ressource oder Plugin.
+- **G7** Bestehende Regeln, Algorithmen und Tests aus Light Policy und Scene Presets werden übernommen, wo sie passen.
+- **K7** Nach Neustart oder Ausfall neu berechnen, nichts wiederherstellen, nichts nachholen.
+- **V1** Kein Shadow-Modus. Umstieg: alte Light Policy aus, Luma an, bei Problemen zurück.
+- Die Wohnung bleibt im schlimmsten Fall **nicht dunkel** (F56/P36, fehlende Palette).
+
+---
+
+## 2. Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| **Farbkatalog** | Zentrale Liste aller Farben (Katalogfarben + Unterfarben). Paletten verweisen darauf, kopieren keine Werte. |
+| **Geräteprofil** | Frei angelegter Lampentyp (z. B. „Hue Leiste“). Hält nur Abweichungen vom Katalog. |
+| **Farbpalette** (kurz Palette) | Benannte Auswahl von Katalogfarben (Winter, Halloween, Diablo …) mit Dynamik (statisch/dynamisch, Intervall, Übergang). Keine festen Lampen. |
+| **Kelvin-Definition** | Weißton je Tagesphase (statisch) oder Verlauf (z. B. Wecklicht). Unabhängig von Paletten. |
+| **Lichtgruppe** | Benannte Lampenmenge. **Prisma-Wahrheit** (Mitglieder, an/aus, erreichbar). |
+| **Anlass** | Jahreszeit oder Kalenderereignis (früher „Theme“). |
+| **Lichtwunsch** | Luma-Ergebnis je Auswertung: je freigegebener Lichtgruppe Palette (RGB) oder Kelvin-Definition (CCT) + Helligkeit; „aus“ für nicht mehr freigegebene Gruppen. Vollständiger Sollzustand, zur Laufzeit gebildet. |
+| **Movie Time** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light schaltet Pluggy). |
+| **Arbeitslicht** | Taste „an“ lang: Deckenlampe hell, hält Movie Time zurück, bis bewusst aus. |
+| **Einrichtungsmodus** | Ersteinrichtung; bis zum Abschluss ist keine Logik aktiv. |
+| **Testmodus / Farbtest** | Farben auf echten Lampen prüfen; Automatik lässt getestete Lampen in Ruhe. |
+| **Simulation** | Eingänge und Uhrzeit überschreiben, echte Lampen reagieren (KA K10). |
+| **Anwesenheitssimulation** | Licht bei Abwesenheit im Dunkeln (fachliche Regel, nicht zu verwechseln mit Simulation oben). |
+
+Entfallen (LEGACY): Szene, Look, Szene→Lampe-Kaskade, Preview, Look-Schalter und HA-Dienste von außen (`apply_look`, `stop_look`), Aqara-Presets, Wetterregel R10, TMC, Night-Hold, Eltern-Sperre für Movie Time, Cosmo.
+
+---
+
+## 3. Eingänge aus Prisma (Bedarfsliste nach G2)
+
+Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau des Regelwerks muss jeder Punkt in Prisma vorhanden und geprüft sein. Der Bau-Stand ist **noch nicht geprüft** (BELEG, erster Schritt vor jedem Codex-Auftrag).
+
+| # | Wahrheit | Wofür | Bekannter Stand |
+|---|---|---|---|
+| E1 | Tagesphase, 12 Varianten (4 Hauptphasen × 3) | Helligkeit, Kelvin, Palette, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
+| E2 | Raum dunkel ja/nein (Wohnzimmer-Sensor, Debounce, Rückfall Außenschwellen) | Lux-Gate | beschlossen 08.12. (F56), Bau ungeprüft |
+| E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
+| E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
+| E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
+| E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
+| E7 | Anwesenheit (home / parents / away, „wirklich weg“) | Aus-Regeln, Simulation | Bestand |
+| E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
+| E9 | Anlass: Jahreszeit, Kalenderereignis | Palettenwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
+| E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
+| E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen, lief im Bestand nie (BELEG) |
+| E12 | Referenz Palette/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Palette | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
+| E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
+| E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
+
+**Gibt Luma zurück:** „Lichtbedarf“ mit Begründung als reine Anzeige (Kaleido, optional über Traber ins Dashboard), keine Eingabe für andere Plugins. Einmessergebnis des Lampenbeitrags als Parameter für E2 (§7).
+
+---
+
+## 4. Gestaltung
+
+### 4.1 Farbkatalog (SOLL, AK F1.1/F1.2, AKTE-B2/B3)
+- Ein zentraler, vorbefüllter, erweiterbarer RGB-Katalog. Startordnung: **5 Masterfarben** (Rot, Gelb, Grün, Blau, Violett) + **5 Brückenfarben** (Orange, Gelbgrün, Petrol, Indigo, Magenta). Keine exakten Munsell-Werte.
+- Genau **eine** Unterfarben-Ebene: je Ausgangsfarbe 3 automatische + bis zu 2 optionale Nuancen (Standard 40, max. 60 Farbtöne). Alle gespeichert, keine Neugenerierung beim Aktivieren.
+- Keine automatische Ähnlichkeitsprüfung, kein Mindestabstand; Sichtprüfung bei Abnahme, Pastell besonders.
+- Katalogfarben nicht regulär löschen, nur ersetzen; Nuancen deaktivieren statt löschen. Änderung wirkt auf alle verweisenden Paletten.
+- Farbwerte sind Referenzen, keine gemessene Lichtfarbe.
+
+### 4.2 Geräteprofile und Korrektur (SOLL, AK F2.1/F2.2, AKTE-B3)
+- Profile frei anlegbar, benennbar, Lampen zuordenbar. Gepflegt werden nur Abweichungen.
+- Korrektur-Kaskade: **Standard → Geräteprofil → Einzellampe**, die genaueste gewinnt.
+- **Farbsperre je Profil** optional: diese Farbe wird auf dem Profil nicht ausgespielt.
+- Zwei HA-Systeme (eigener Haushalt, Eltern): Profile und Korrekturen je Installation getrennt.
+
+### 4.3 Farbpaletten (SOLL, P36 A.1–A.4, Frage 7)
+- Name in der Oberfläche: **„Farbpalette“**.
+- **Standardpaletten = die vier Jahreszeiten**, mitgeliefert, editierbar, nicht löschbar. Anlass- und Spiele-Paletten optional und löschbar (mit Bestätigung und Verwenderliste).
+- Dynamik an der Palette: statisch/dynamisch, Wechselintervall (Start 300 s), Übergang (Start 60 s).
+- **Keine Mindestanzahl** an Farben; eine Farbe = statisch ohne Wechsel.
+- Eine Farbmenge je Palette; Unterschiede je Lampentyp nur über Profilkorrektur und Farbsperre.
+- **Smart Shuffle** (AKTE-B4): möglichst viele verschiedene Zielfarben gleichzeitig, keine feste Lampe-Farbe-Bindung.
+- Tags, Bilder, Kategorien: nur Beschriftung, keine Logik.
+- **Import/Export** behalten; Import atomar. Herunterladbare **Importvorlage** (Katalog mit Name, ID, Hex, XY, Hierarchie; Importstruktur; Palettenregeln), damit Benni Paletten per KI bauen lassen kann.
+
+### 4.4 Kelvin (SOLL, P36 Frage 8, AKTE-B5)
+- Vier mitgelieferte Stufen **2700 / 4000 / 5000 / 6500 K**, weitere frei anlegbar.
+- **Eine** Kelvin-Definition (Weißton je Tagesphase), ab Werk: morgens 6500, mittags 5000, nachmittags/abends 4000, nachts 2700 K. Unterphasen erben. Keine Varianten je Jahreszeit.
+- Wecklicht = eigene Kelvin-Definition mit Verlauf (Start warm und dunkel, sanft hoch).
+- Kelvin und Helligkeit getrennt; Min/Max aus Gerätefähigkeit (BELEG, heute nicht begrenzt).
+
+---
+
+## 5. Regeln (wann leuchtet was)
+
+### 5.1 Lichtwunsch und Prioritätskette (SOLL, Bestand F56)
+- **Anlass × Tagesphase → Palette oder Kelvin-Definition + freigegebene Lichtgruppen + Helligkeit.**
+- Erste passende Regel gewinnt. Bestandsreihenfolge Wohnzimmer (übernehmen, G7):
+
+| Prio | Regel |
+|---|---|
+| 2 | Sleep → aus (Hard-Off) |
+| 3 | Abwesend (away) ohne Simulation **oder** Raum nicht dunkel → aus. DELTA: Der Bestand schaltet hier auch bei „bei Eltern“ aus; SOLL nach P4-64 D-3 ist „home und parents regulär, nur away simuliert“. |
+| 4–6 | Private Time, Homeoffice, Haushalt |
+| 7 | Anwesenheitssimulation |
+| 8 | Musik |
+| 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
+| 13 | Tagesphase mit Jahreszeit-Palette (Endpunkt) |
+
+- **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Phasen, Unterphasen erben von ihrer Hauptphase.
+- **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
+- **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
+- Lampen ohne Gruppe bleiben unberührt (Annahme aus P36).
+
+### 5.2 Raum dunkel / Lux-Gate (SOLL, F56 08.12.)
+- Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
+- Einschalten sofort; ausschalten erst, wenn mindestens **15 min** an **und** **5 min am Stück** hell.
+- Rückfall bei Sensorausfall: Außenschwellen (Winter 250/400, Frühling/Herbst 350/500, Sommer 400/550 lx).
+- Henne-Ei-Schutz: Einmessen des eigenen Lampenbeitrags im Einrichtungsmodus (§7.1).
+- Wetterregel R10 entfällt.
+
+### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
+- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, künftige) hat einen einstellbaren Standard: *Standard* (normale Kette), *Movie Time* oder eine Palette. Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
+- Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
+- Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
+- Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
+- Raum nicht dunkel (Prio 3) schlägt alles ab Prio 4, auch Gaming und Kino.
+- **Movie Time läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
+- **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
+- Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
+
+### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
+- **Manuelle Ausnahme** (Lampe von Hand verändert, Prisma meldet „manuell“) endet **nur** durch Gegentaste im Raum, Sleep oder Anwesenheit „wirklich weg“. Dunkelwerden und stärkere Regeln beenden sie **nicht**. Bei Eltern zählt nicht als weg.
+- Bei laufendem Farbwechsel steigt **nur die betroffene Lampe** aus und kommt nach Ende der Ausnahme wieder rein. Ausgefallene Lampe: draußen, solange Prisma „nicht erreichbar“ meldet. Sind alle draußen, endet der Ablauf.
+- **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
+  - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe, Movie Time und Sleep. Hält bis „aus“. Ist **kein Wach-Signal**; nachts kommt das Licht der Nacht-Phase.
+  - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
+  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Movie Time zurück, kein Auto-Ende.
+- Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
+
+### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
+- **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung (Ausnahme Raumtaster, siehe §5.4 und OFFEN O1). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
+- **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
+- **Waking:** alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen das normale Tagesphasenmodell (Jahreszeit-Palette, optional eigene Waking-Palette) mit sanftem Einschalten. Waking ignoriert Raum dunkel.
+- **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
+- Der alte Wake-Up-Subentry (feste 6500 K, max. 30 s) wird abgelöst.
+
+### 5.6 Abwesenheit und Anwesenheitssimulation (SOLL, P4-64)
+- Abwesend ohne Simulation → aus.
+- Simulation nur bei away × dunkel × Zeitfenster; home/parents stoppt sie ohne Wiederherstellen; bei unklarer Anwesenheit läuft sie bis Fensterende, startet aber nichts Neues. Bei unklarer Anwesenheit gilt sonst der letzte gültige Kontext.
+- Benni will, dass sie läuft; warum sie im Bestand nie lief: BELEG.
+
+### 5.7 Flur und Bad (SOLL, F56 F3)
+- **Flur:** zwei Stufen **Wach** und **Nacht**, je eine Kelvin-Definition mit eigener Helligkeit (Anhalt: Nacht ~2700 K, Wach ~3500–4000 K), Auto-Off (Bestand 120 s). Nacht = Orientierungslicht während Sleep.
+- **Bad:** nur Schalter (Shelly, an/aus). Vergessensschutz **3600 s**; bei „wirklich weg“ schon früher aus.
+- Flur und Bad nehmen beim Start denselben Prüfpfad wie das Wohnzimmer (Bestandsfehler G17 beheben).
+
+---
+
+## 6. Abläufe und Zeiten
+
+| Was | Wer spielt es ab | Standard |
+|---|---|---|
+| Sanftes Einschalten (unterscheidet „war aus“ von „war schon an“) | Regelteil | Beispiel 15–30 s |
+| Ausschalten (alle Aus-Fälle inkl. Sleep-Hard-Off) | Regelteil | eine globale Ausschaltzeit, 0 = sofort |
+| Wechsel des Lichtwunsches auf brennenden Lampen (Palette oder Helligkeit, z. B. Phasenwechsel) | Gestaltungsteil | eine globale Wechselzeit, Startidee 10–15 s, nie hart |
+| Farbwechsel innerhalb einer Palette | Gestaltungsteil | Intervall/Übergang an der Palette |
+| Wecklicht-Verlauf | Gestaltungsteil | an der Kelvin-Definition |
+
+- Alle Zeiten werden in Luma eingestellt (globale Einstellungen bzw. Gruppenansicht).
+- **Retry:** Kommt eine Aktion nicht an, versucht Luma es erneut (editierbar), nie gegen manuelle Bedienung. Ein unbekannter Ausgang ist kein bestätigter Fehler (KA K5).
+- **Fehlende Palette:** Die Regel trifft nicht zu, die nächste entscheidet, am Ende die Jahreszeit. Sichtbar in der Diagnose.
+- **Neustart:** Neu auswerten mit aktuellen Eingängen (K7). Beim Kaleido-Start einmal den aktuellen Sollzustand setzen. Prisma weg: nichts Neues bis zum vollständigen Snapshot.
+- Rampen könnten später ein gemeinsamer Kaleido-Baustein werden, erst wenn ein zweites Plugin sie braucht.
+
+---
+
+## 7. Einrichtung, Test, Simulation
+
+### 7.1 Einrichtungsmodus (SOLL, P36 Frage 6, KA K19)
+- Bis zum Abschluss ist **keine Logik aktiv** und es wird nichts gesendet.
+- Umfang: Geräteprofile anlegen, Lampen zuordnen, Farbkatalog je Profil geführt durchtesten, Standardpaletten sind mitgeliefert. Eigene Paletten danach.
+- **Lampenbeitrag einmessen** (nachts, alle Wohnzimmerlampen 100 %); Ergebnis setzt die Aus-Schwelle von Raum dunkel (An-Schwelle + Beitrag + Reserve). Neu einmessen per Knopf.
+- Quellen-Standards (§5.3) werden hier gesetzt.
+- Hinweis, wenn die alte Light Policy noch aktiv ist (vom Plugin-Manifest deklariert).
+
+### 7.2 Testmodus / Farbtest (SOLL, P36 F2.3 + Frage 6)
+- Farben auf echten Lampen prüfen; die Automatik lässt getestete Lampen in Ruhe.
+- Ende per Taste oder **automatisch nach 60 min ohne Änderung** (Frage 6 vom 08.12. ersetzt die Opus-Zahl 10 min vom selben Tag).
+- Nach Testende neu auswerten, nichts wiederherstellen.
+- Getestet werden nur gespeicherte Paletten (keine Preview von Entwürfen).
+
+### 7.3 Simulation (SOLL, KA K10)
+- Eingänge und optional Uhrzeit überschreiben, echte Lampen reagieren. Szenario-Knopf „Raum dunkel erzwingen“ deklariert Luma selbst.
+- Banner, Auto-Ende nach 60 min, nach Neustart beendet, im Journal als „simuliert“, nichts geht nach Prisma.
+
+### 7.4 Modulschalter
+- Luma pausieren = Rückweg auf die alte Light Policy (K3, Big Bang für das gesamte Licht).
+
+---
+
+## 8. Oberfläche und Einstellungen
+- Gemeinsame Luma-Oberfläche im Kaleido-Designsystem, Deutsch, ohne KI bedienbar.
+- Alles aus §4–§7 einstellbar (G3): Gruppierung, erweiterter Bereich, Rücksetzen auf Standard.
+- Helligkeit in Prozent anzeigen (intern 0–255).
+- **Warum-Ansicht:** je Lampe/Gruppe, welche Regel gewonnen hat und warum (mit Prisma-Vertrag und Wert).
+- Hinweis „neue Titel, Zuordnung prüfen“ (Badge) und Baum Quelle → Titel mit Vererbung: UX-Vorschläge, nicht beschlossen.
+- Konfiguration gehört dem Plugin (eigenes Schema in der Kaleido-Datenbank); Prisma hält nur Referenzen (ADR 0003 Punkt 7).
+
+---
+
+## 9. Screen Harmony – bedingte Erweiterung (BEDINGT, SH)
+
+Atmosphäre des Bildschirms als Palette, kein Ambilight. Volle Details und offene Punkte in [#57](https://github.com/levtos/benni_light_policy/issues/57).
+
+**SOLL:**
+- Ein Einzelbild je Intervall vom LG C4 (Start 30 s, Rückfall 60 s), Übergang Start 5 s.
+- Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte.
+- Räumliche Verteilung auf frei positionierte Leuchten (Referenzraum mit fünf Leuchten).
+- Bildrand **je Spiel** ausblendbar (je Seite, gespeichert als Anteil); Standard bei unbekanntem Spiel.
+- Medienübergreifend gedacht (auch Filme/Serien), Aktivierung je Quelle/Titel wie §5.3.
+- Bestehende Gates, Prioritäten, manuelle Ausnahmen bleiben unverändert.
+- Keine neue Hardware, keine Bildhistorie, keine privaten Bilder in Repo/Journal.
+
+**Stand:** Einzelbilder belegt (Apple-TV-Oberfläche, Netflix, Disney+, PS5). 30-s-Dauerbetrieb, HDR, Prisma-Vertrag (#274), Kaleido-SDK-Erweiterung (Bildbedarf + Evidenzeingang) und stabiler Spielschlüssel fehlen. **Erst nach diesen Gates bauen**; das übrige Luma hängt nicht daran.
+
+---
+
+## 10. Übernahme aus dem Bestand (G7)
+
+| Quelle | Übernehmen | Bekannte Fehler, beim Übernehmen beheben |
+|---|---|---|
+| `benni_light_policy` v0.3.12 | Prioritätskette, Helligkeitsprofile, Gaming-/Titel-Zuordnung, Startup-Prüfung, Tests | **G06** Musik-Gate kennt `music` nicht · **G17** Flur/Bad/Ring ohne Startup-Pfad · `provisional_sleep` = Hard-Off · `look_found=false` ungeprüft |
+| `benni_scene_presets` v0.1.5 | Farbmanagement, Smart Shuffle, Kelvin-Logik, Import/Export, Tests | **D65** Division durch null am Weißpunkt · dynamischer Loop bricht bei fehlendem Lampenzustand ab · `rgbww` fehlt im RGB-Test · Kelvin ohne Gerätegrenzen |
+
+Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
+
+---
+
+## 11. Nicht im Umfang
+- Steckdosen und Bias Light (Pluggy), RGB-Ring (Benachrichtigungen), Rollos (Blinzel/Umbra).
+- Wahrheiten berechnen (das macht Prisma), eigene Gerätezuordnung, eigene Ist-Ermittlung.
+- Shadow-Betrieb, HDMI-Grabber, Bildhelligkeit als Sollhelligkeit.
+- Räumlicher Shuffle für normale Paletten, Klon-Funktion für Nuancen: Backlog.
+
+---
+
+## 12. Offene Punkte
+
+| # | Punkt | Art |
+|---|---|---|
+| O1 | **Raumtaster „an“ × Sleep-Beginn:** Hält die Überstimmung, wenn Sleep *danach* beginnt (Bettschalter), bleibt das Licht dann an, bis „aus“ gedrückt wird? Wortlaut 08.12. sagt ja; P4-64 sagt Hard-Off auch gegen manuell. | Benni (Verhalten) |
+| O2 | Titel/Phase/beides für Gaming-Zuordnung ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) | vertagt |
+| O3 | Musik-Regel hat keinen Eingang mehr (HomePods nicht mehr Medienklasse); behalten, umbauen oder streichen | Benni (Verhalten) |
+| O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
+| O5 | Prisma-Bedarfsliste §3 gegen den echten Prisma-Stand prüfen | BELEG, vor jedem Auftrag |
+| O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
+| O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
+| O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
+
+---
+
+## 13. Abnahme (Rahmen)
+1. Prisma-Bedarfsliste vollständig vorhanden und geprüft (G2).
+2. Einrichtungsmodus: ohne Abschluss keine Logik, kein Senden.
+3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests aus Light Policy und Scene Presets laufen gegen Luma.
+4. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
+5. Big-Bang-Umstieg und Rückweg auf die alte Light Policy funktionieren (K3, V1).
+6. Bekannte Bestandsfehler (§10) behoben.
+7. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
