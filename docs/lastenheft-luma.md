@@ -81,7 +81,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
 | E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
 | E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
-| E7 | Anwesenheit (home / parents / away, „wirklich weg“) | Aus-Regeln, Simulation | Bestand |
+| E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG |
 | E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
 | E9 | Anlass: Jahreszeit, Kalenderereignis | Palettenwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
@@ -195,6 +195,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 ### 5.6 Abwesenheit und Anwesenheitssimulation (SOLL, P4-64)
 - Abwesend ohne Simulation → aus.
+- **Heimkommen (Bestand R12, übernehmen):** Meldet Prisma die Ankunft, endet eine laufende Anwesenheitssimulation sofort, und Luma wertet sofort neu aus, noch bevor die Anwesenheit ganz auf „zuhause“ steht. Ist der Raum dunkel, geht das Licht der aktuellen Tagesphase sanft an. Eine vor dem Weggehen gesetzte manuelle Ausnahme ist durch „wirklich weg“ schon beendet.
 - Simulation nur bei away × dunkel × Zeitfenster; home/parents stoppt sie ohne Wiederherstellen.
 - Zwei verschiedene Unklarheiten, getrennt behandelt (P4-64, Korrektur aus CG Delta 3):
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
@@ -317,6 +318,9 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
 | O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Dynamisch“ je Quelle/Titel (§5.3, §9) | erledigt |
+| O14 | **Bei Eltern:** Soll in der leeren eigenen Wohnung das Licht regulär an bleiben (P4-64 D-3) oder ausgehen (Bestand)? Siehe §14 S4 | Benni (Verhalten) |
+| O15 | **Besuch + Sleep:** Sitzt Besuch noch im Wohnzimmer, wenn Benni schlafen geht, macht Sleep dort alles aus; der Taster gibt nur 3 min Nachtlicht. Siehe §14 S12 | Benni (Verhalten) |
+| O16 | **Schlafzimmer (und weitere Räume):** Die Regelkette ist nur fürs Wohnzimmer beschrieben. Läuft im Schlafzimmer Automatik (welche) oder nur Taster? Siehe §14 S17 | Benni (Verhalten) |
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
@@ -332,3 +336,32 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 6. Big-Bang-Umstieg und Rückweg auf die alte Light Policy funktionieren (K3, V1).
 7. Bekannte Bestandsfehler (§10) behoben.
 8. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
+
+---
+
+## 14. Alltagsdrehbuch (Prüfung gegen dieses Lastenheft)
+
+Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = durch das Lastenheft eindeutig geregelt · **?** = Lücke, siehe offene Punkte.
+
+| # | Situation | Erwartet laut Lastenheft | Stand |
+|---|---|---|---|
+| S1 | Ankommen um 23 Uhr, draußen dunkel | Heimkommen-Flanke → sofort neu auswerten → Licht der Nacht-/Abendphase geht sanft an (§5.6) | ✓ |
+| S2 | Ankommen tagsüber, hell | Raum nicht dunkel → bleibt aus | ✓ |
+| S3 | Ankommen an einem trüben Nachmittag | Raum dunkel (<40 lx) → an | ✓ |
+| S4 | Rüber zu den Eltern | SOLL P4-64: regulär (Licht bliebe bei Dunkelheit an); Bestand: aus | **? O14** |
+| S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ (Simulation lief im Bestand nie: BELEG) |
+| S6 | Ankommen während die Simulation läuft | Simulation endet sofort, normale Auswertung (R12) | ✓ |
+| S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über Jahreszeit-Palette; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
+| S8 | Nachts zur Toilette | Flur: Bewegung → Nachtlicht mit Auto-Off; Raumtaster „an“ → Nachtlicht 3 min | ✓ |
+| S9 | Abends Film auf Apple TV | Quellen-Standard Movie Time → Wohnzimmer dunkel; Bias Light via Pluggy | ✓ |
+| S10 | Film zu Ende / TV aus | Movie Time endet → normale Kette, sanftes Einschalten | ✓ |
+| S11 | Gewitter am Nachmittag | Raum dunkel → sofort an; aus erst nach ≥15 min an und 5 min am Stück hell (kein Flackern) | ✓ |
+| S12 | Besuch sitzt noch im Wohnzimmer, Benni geht ins Bett | Sleep → Hard-Off überall; Taster gibt nur 3 min Nachtlicht | **? O15** |
+| S13 | Lampe per App ausgemacht, später wird es dunkel | bleibt aus bis Gegentaste, Sleep oder „wirklich weg“ (bewusst akzeptiert 08.12.) | ✓ |
+| S14 | Tagesphasenwechsel abends | Helligkeit/Weißton wechseln mit der globalen Wechselzeit | ✓ |
+| S15 | HA- oder Kaleido-Neustart am Abend | neu auswerten, nur nötige Befehle, manuelle Ausnahmen bleiben | ✓ |
+| S16 | Prisma kurz weg | nichts Neues senden, Lampen bleiben, nach vollständigem Snapshot neu auswerten | ✓ |
+| S17 | Abends im Schlafzimmer | nur Raumtaster beschrieben; ob Automatik läuft, ist offen | **? O16** |
+| S18 | Kochen in der Küche | Taster „an“ → Weißton und Helligkeit der Tagesphase | ✓ |
+| S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Movie Time oder Dynamisch | ✓ |
+| S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Dynamisch mit Standard-Bildrand | ✓ |
