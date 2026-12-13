@@ -142,7 +142,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | Prio | Regel |
 |---|---|
 | 2 | Sleep → aus (Hard-Off) |
-| 3 | Abwesend (away) ohne Simulation **oder** Raum nicht dunkel → aus. DELTA: Der Bestand schaltet hier auch bei „bei Eltern“ aus; SOLL nach P4-64 D-3 ist „home und parents regulär, nur away simuliert“. |
+| 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
 | 4–6 | Private Time, Homeoffice, Haushalt |
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
@@ -196,7 +196,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 ### 5.6 Abwesenheit und Anwesenheitssimulation (SOLL, P4-64)
 - Abwesend ohne Simulation → aus.
 - **Heimkommen (Bestand R12, übernehmen):** Meldet Prisma die Ankunft, endet eine laufende Anwesenheitssimulation sofort, und Luma wertet sofort neu aus, noch bevor die Anwesenheit ganz auf „zuhause“ steht. Ist der Raum dunkel, geht das Licht der aktuellen Tagesphase sanft an. Eine vor dem Weggehen gesetzte manuelle Ausnahme ist durch „wirklich weg“ schon beendet.
-- Simulation nur bei away × dunkel × Zeitfenster; home/parents stoppt sie ohne Wiederherstellen.
+- Simulation bei **away oder bei Eltern** × dunkel × Zeitfenster (Benni 13.12., O14 = C: die Wohnung soll in der dunklen Jahreszeit bewohnt wirken, auch wenn Benni nebenan ist). Ankunft (home) stoppt sie ohne Wiederherstellen. Ändert P4-64 D-3 („parents regulär“) und den Bestand (Prio 3 schaltet bei Eltern aus).
 - Zwei verschiedene Unklarheiten, getrennt behandelt (P4-64, Korrektur aus CG Delta 3):
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
@@ -318,7 +318,8 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
 | O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Dynamisch“ je Quelle/Titel (§5.3, §9) | erledigt |
-| O14 | **Bei Eltern:** Soll in der leeren eigenen Wohnung das Licht regulär an bleiben (P4-64 D-3) oder ausgehen (Bestand)? Siehe §14 S4 | Benni (Verhalten) |
+| O14 | ~~Bei Eltern~~ **entschieden 13.12.: C** (Anwesenheitssimulation auch bei Eltern, §5.6) | erledigt |
+| O17 | **Idee Benni 13.12.: „Fernsehabend“ in der Simulation.** Die Screen-Harmony-Kette spielt statt des Live-Bilds eine Bildfolge aus einem Archiv ab (eigene Bilder/Wallpaper oder aufgenommene Farbfolgen), z. B. alle 5–20 s, in Schleife, bis jemand heimkommt. Variante: Bias Light (Govee) als Fernsehflackern, nur mit sicherem Rückweg in den Video-Modus (eigene Integration/Fork prüfen). RGB-Ring ist heute exklusiv für Benachrichtigungen (AKTE-C, K1) und dürfte nur mit Regeländerung mitmachen. | Idee, später |
 | O15 | **Besuch + Sleep:** Sitzt Besuch noch im Wohnzimmer, wenn Benni schlafen geht, macht Sleep dort alles aus; der Taster gibt nur 3 min Nachtlicht. Siehe §14 S12 | Benni (Verhalten) |
 | O16 | **Schlafzimmer (und weitere Räume):** Die Regelkette ist nur fürs Wohnzimmer beschrieben. Läuft im Schlafzimmer Automatik (welche) oder nur Taster? Siehe §14 S17 | Benni (Verhalten) |
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
@@ -348,7 +349,7 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S1 | Ankommen um 23 Uhr, draußen dunkel | Heimkommen-Flanke → sofort neu auswerten → Licht der Nacht-/Abendphase geht sanft an (§5.6) | ✓ |
 | S2 | Ankommen tagsüber, hell | Raum nicht dunkel → bleibt aus | ✓ |
 | S3 | Ankommen an einem trüben Nachmittag | Raum dunkel (<40 lx) → an | ✓ |
-| S4 | Rüber zu den Eltern | SOLL P4-64: regulär (Licht bliebe bei Dunkelheit an); Bestand: aus | **? O14** |
+| S4 | Rüber zu den Eltern, draußen dunkel | Anwesenheitssimulation läuft; bei Rückkehr ins WLAN sofort normales Licht | ✓ |
 | S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ (Simulation lief im Bestand nie: BELEG) |
 | S6 | Ankommen während die Simulation läuft | Simulation endet sofort, normale Auswertung (R12) | ✓ |
 | S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über Jahreszeit-Palette; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
