@@ -163,7 +163,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - Wetterregel R10 entfällt.
 
 ### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
-- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard: *Standard* (normale Kette), *Movie Time* oder eine Palette. Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
+- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen: *Standard* (die normale Kette läuft weiter, am Ende die Jahreszeit-Palette), *Movie Time* (dunkel), eine *feste Palette* oder *Dynamisch* (Screen Harmony, §9; Benni 13.12., O9 = A). Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
 - Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
 - Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
 - Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
@@ -271,7 +271,10 @@ Atmosphäre des Bildschirms als Palette, kein Ambilight. Volle Details und offen
 - Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte.
 - Räumliche Verteilung auf frei positionierte Leuchten (Referenzraum mit fünf Leuchten).
 - Bildrand **je Spiel** ausblendbar (je Seite, gespeichert als Anteil); Standard bei unbekanntem Spiel.
-- Medienübergreifend gedacht (auch Filme/Serien). **Wie** Screen Harmony je Quelle/Titel eingeschaltet wird, ist offen: §5.3 kennt bisher nur Standard, Movie Time und Palette, keinen dynamischen Bildmodus (O9).
+- Medienübergreifend gedacht (auch Filme/Serien). Eingeschaltet wird es über die vierte Wahl **„Dynamisch“** je Quelle oder Titel, mit Vererbung wie in §5.3 (Benni 13.12.).
+- **Bildrand je Titel** (Benni 13.12., präzisiert #57): Alle vier Seiten sind **einzeln** einstellbar, in 1-cm-Schritten von **3 cm (Standard) bis 20 cm**. Eine Kopplung „alle Seiten gleich“ ist nur Bedienhilfe. Grund: Anzeigen wie Lebens-, Mana- oder Ausdauerbalken sitzen je Spiel an anderen Stellen. Gespeichert wird intern als Anteil der Bildfläche (#57 §13).
+- **Messbereiche je Lampe je Titel verschiebbar** (Wunsch Benni 13.12.): Liegt z. B. eine farbige Fähigkeitsanzeige genau dort, wo eine Lampe ihre Farbe herholt, muss sich dieser Bereich für diesen Titel verschieben lassen. Wie viele Lampen mitmachen (Wohnzimmer 5, mit Schlafzimmer 7), folgt aus den freigegebenen Lichtgruppen. Die Form der Darstellung (Kreis mit Punkten oder Rechteck) ist offen (O13).
+- **Wer was hat:** Prisma liefert das Bild und einen stabilen Titel-/Spielschlüssel. Bildrand, Messbereiche und alle Spielprofile sind Gestaltung und gehören **Luma** (Konfiguration im Plugin, verknüpft über den Prisma-Titelschlüssel).
 - Bestehende Gates, Prioritäten, manuelle Ausnahmen bleiben unverändert.
 - Keine neue Hardware, keine Bildhistorie, keine privaten Bilder in Repo/Journal.
 
@@ -311,7 +314,8 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
 | O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
-| O9 | Screen Harmony einschalten: als vierte Auswahl je Quelle/Titel neben Standard, Movie Time, Palette? | Benni (Verhalten), BEDINGT |
+| O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Dynamisch“ je Quelle/Titel (§5.3, §9) | erledigt |
+| O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
 
