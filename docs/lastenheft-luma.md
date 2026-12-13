@@ -1,6 +1,6 @@
 # Lastenheft Luma – gemeinsames Licht-Plugin für Kaleido
 
-> **Stand:** 13.12.2026 · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
+> **Stand:** 13.12.2026, ergänzt um das ChatGPT-Material aus [#59](https://github.com/levtos/benni_light_policy/issues/59) · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
 > **Was das ist:** Die Zusammenführung aller bisher getroffenen Licht-Entscheidungen in **einem** Dokument. Neu entschieden wird hier nichts. Wo sich Quellen widersprechen, gilt die jüngste Entscheidung von Benni. Das ist jeweils vermerkt.
 > **Name:** „Luma“ ist der Name aus dem Weltenbuch (`control/docs/herde/weltenbuch.md`) für das zusammengelegte Plugin aus Funkel und Pinsel (Kaleido K2). Eine technische Umbenennung von Repos ist damit nicht freigegeben.
 > **Ablage:** vorerst hier im Repo `benni_light_policy` (heutige Light Policy, Vorläufer von Funkel). Wenn das neue Luma-Repo entsteht, zieht das Dokument dorthin um.
@@ -15,6 +15,7 @@
 | KA | [Kaleido-Entscheidungsakte](https://github.com/levtos/kaleido/blob/main/docs/entscheidungsakte.md) (K1–K22, G1–G7, V1, E+) | 10.12.2026 |
 | AK | Pinsel/Funkel-Entscheidungsakte 07.12.2026 (`quellenarchiv/entscheidungsakten/`) | 07.12.2026 |
 | P4-64 | Phase-4-Entscheidungsprotokoll, Licht (`quellenarchiv/final/`) | 01.10.2026, angepasst 08.12.2026 |
+| CG | ChatGPT-Abgleich in [#59](https://github.com/levtos/benni_light_policy/issues/59) (Delta 1–5) | 13.12.2026 |
 
 **Vorrang bei Widerspruch:** jüngere Benni-Entscheidung vor älterer; Kaleido-Akte vor den Arbeitsbasen, wo sie denselben Punkt regelt (z. B. K2 ersetzt „zwei Plugins“).
 
@@ -88,6 +89,9 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E12 | Referenz Palette/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Palette | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
 | E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
 | E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
+| E15 | Aktivität (Private Time, Homeoffice, Haushalt, Freizeit/Leerlauf, Gaming) | Prio 4–6 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
+
+**Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
 
 **Gibt Luma zurück:** „Lichtbedarf“ mit Begründung als reine Anzeige (Kaleido, optional über Traber ins Dashboard), keine Eingabe für andere Plugins. Einmessergebnis des Lampenbeitrags als Parameter für E2 (§7).
 
@@ -97,7 +101,9 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 ### 4.1 Farbkatalog (SOLL, AK F1.1/F1.2, AKTE-B2/B3)
 - Ein zentraler, vorbefüllter, erweiterbarer RGB-Katalog. Startordnung: **5 Masterfarben** (Rot, Gelb, Grün, Blau, Violett) + **5 Brückenfarben** (Orange, Gelbgrün, Petrol, Indigo, Magenta). Keine exakten Munsell-Werte.
-- Genau **eine** Unterfarben-Ebene: je Ausgangsfarbe 3 automatische + bis zu 2 optionale Nuancen (Standard 40, max. 60 Farbtöne). Alle gespeichert, keine Neugenerierung beim Aktivieren.
+- Genau **eine** Unterfarben-Ebene: je Ausgangsfarbe 3 automatische + bis zu 2 optionale Nuancen. Bei den zehn Startfarben ergibt das 40 Farbtöne als Standard, 60 als Maximum; das ist der Startumfang, keine Obergrenze des Katalogs. Alle gespeichert, keine Neugenerierung beim Aktivieren.
+- **Variantenstärke** beim Erzeugen der Nuancen einstellbar, Standard „ausgewogen“, „dezent“ als weitere Stufe; keine großen Farbsprünge als Standard (AKTE-B2).
+- Ändert sich eine Ausgangsfarbe, werden die automatisch abgeleiteten Nuancen im selben Geltungsbereich (global oder Profil) nachgezogen. **Von Hand korrigierte Nuancen bleiben erhalten**; neu erzeugen nur auf ausdrücklichen Wunsch mit Vorschau der betroffenen Werte. Diese Vorschau in der Farbpflege ist etwas anderes als die entfallene Paletten-Preview. Die genaue Rechenformel ist technisch offen.
 - Keine automatische Ähnlichkeitsprüfung, kein Mindestabstand; Sichtprüfung bei Abnahme, Pastell besonders.
 - Katalogfarben nicht regulär löschen, nur ersetzen; Nuancen deaktivieren statt löschen. Änderung wirkt auf alle verweisenden Paletten.
 - Farbwerte sind Referenzen, keine gemessene Lichtfarbe.
@@ -114,14 +120,15 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - Dynamik an der Palette: statisch/dynamisch, Wechselintervall (Start 300 s), Übergang (Start 60 s).
 - **Keine Mindestanzahl** an Farben; eine Farbe = statisch ohne Wechsel.
 - Eine Farbmenge je Palette; Unterschiede je Lampentyp nur über Profilkorrektur und Farbsperre.
-- **Smart Shuffle** (AKTE-B4): möglichst viele verschiedene Zielfarben gleichzeitig, keine feste Lampe-Farbe-Bindung.
+- **Smart Shuffle** (AKTE-B4): möglichst viele verschiedene Zielfarben gleichzeitig, keine feste Lampe-Farbe-Bindung. Nuancen sind eigene Zielfarben, keine Zwischenstufen. Nicht jede Farbfamilie muss vertreten sein, mehrere Nuancen derselben Familie sind erlaubt, keine erzwungene Reihenfolge.
+- **Paletten bestehen nur aus vorhandenen Katalogfarben.** Fehlt beim Entwerfen (auch per KI-Import) der ideale Ton, wird der nächstpassende vorhandene genommen. Ein Palettenentwurf ändert nie den Katalog; Katalogpflege bleibt ein eigener, bewusster Schritt.
 - Tags, Bilder, Kategorien: nur Beschriftung, keine Logik.
 - **Import/Export** behalten; Import atomar. Herunterladbare **Importvorlage** (Katalog mit Name, ID, Hex, XY, Hierarchie; Importstruktur; Palettenregeln), damit Benni Paletten per KI bauen lassen kann.
 
 ### 4.4 Kelvin (SOLL, P36 Frage 8, AKTE-B5)
 - Vier mitgelieferte Stufen **2700 / 4000 / 5000 / 6500 K**, weitere frei anlegbar.
 - **Eine** Kelvin-Definition (Weißton je Tagesphase), ab Werk: morgens 6500, mittags 5000, nachmittags/abends 4000, nachts 2700 K. Unterphasen erben. Keine Varianten je Jahreszeit.
-- Wecklicht = eigene Kelvin-Definition mit Verlauf (Start warm und dunkel, sanft hoch).
+- Eine Kelvin-Definition kann drei Arten haben (AKTE-B5): **statisch**, **gerichteter Verlauf** (z. B. Wecklicht: Start warm und dunkel, sanft hoch) und **Pendeln** in einem Bereich (Start, Ziel, Intervall, Übergang einstellbar). Die Entscheidung vom 08.12. legt nur fest, welche Definition ab Werk mitkommt (statisch je Tagesphase); den Pendelmodus hat sie nicht abgeschafft (Klarstellung aus CG Delta 2).
 - Kelvin und Helligkeit getrennt; Min/Max aus Gerätefähigkeit (BELEG, heute nicht begrenzt).
 
 ---
@@ -146,6 +153,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
 - Lampen ohne Gruppe bleiben unberührt (Annahme aus P36).
+- **RGB und Weißlicht sind unabhängig:** Eine Farbpalette schaltet nie von selbst eine weiße Deckenlampe (CCT) ein. Welche Gruppen leuchten, entscheidet allein die Freigabe (AKTE-B5/C).
 
 ### 5.2 Raum dunkel / Lux-Gate (SOLL, F56 08.12.)
 - Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
@@ -166,6 +174,8 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
 - **Manuelle Ausnahme** (Lampe von Hand verändert, Prisma meldet „manuell“) endet **nur** durch Gegentaste im Raum, Sleep oder Anwesenheit „wirklich weg“. Dunkelwerden und stärkere Regeln beenden sie **nicht**. Bei Eltern zählt nicht als weg.
+- Die manuelle Ausnahme gehört zum gespeicherten Zustand von Luma und **übersteht einen Neustart**; sie endet nur durch die drei Ereignisse oben. Das ist kein Wiederaufleben des alten `manual_off`-Merkers (P4-64 hat diesen Mechanismus gestrichen), sondern derselbe Zustand im neuen Speicher (K4/K7). Beim Neustart wird kein alter Lampenbefehl abgespielt (Widerspruch aus CG Delta 3 aufgelöst; Grundlage: Benni 07.12. „manueller Zustand bleibt, endet durch Sleep oder echtes Weggehen“).
+- **Herkunft noch unklar** (Prisma meldet „unknown“, solange die Zuordnung läuft): Auf dieser einen Lampe überstimmt Luma nichts automatisch. Korrigiert Prisma die Herkunft nachträglich, wird das berücksichtigt, ohne eine berechtigte manuelle Ausnahme versehentlich zu löschen. Eine fehlgeschlagene Herkunftsanmeldung wird als Fehler protokolliert; ein danach bestätigtes „manuell“ gilt als manuell (KA K6).
 - Bei laufendem Farbwechsel steigt **nur die betroffene Lampe** aus und kommt nach Ende der Ausnahme wieder rein. Ausgefallene Lampe: draußen, solange Prisma „nicht erreichbar“ meldet. Sind alle draußen, endet der Ablauf.
 - **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
   - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe, Movie Time und Sleep. Hält bis „aus“. Ist **kein Wach-Signal**; nachts kommt das Licht der Nacht-Phase.
@@ -182,7 +192,10 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 ### 5.6 Abwesenheit und Anwesenheitssimulation (SOLL, P4-64)
 - Abwesend ohne Simulation → aus.
-- Simulation nur bei away × dunkel × Zeitfenster; home/parents stoppt sie ohne Wiederherstellen; bei unklarer Anwesenheit läuft sie bis Fensterende, startet aber nichts Neues. Bei unklarer Anwesenheit gilt sonst der letzte gültige Kontext.
+- Simulation nur bei away × dunkel × Zeitfenster; home/parents stoppt sie ohne Wiederherstellen.
+- Zwei verschiedene Unklarheiten, getrennt behandelt (P4-64, Korrektur aus CG Delta 3):
+  - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
+  - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
 - Benni will, dass sie läuft; warum sie im Bestand nie lief: BELEG.
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
@@ -205,7 +218,8 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - Alle Zeiten werden in Luma eingestellt (globale Einstellungen bzw. Gruppenansicht).
 - **Retry:** Kommt eine Aktion nicht an, versucht Luma es erneut (editierbar), nie gegen manuelle Bedienung. Ein unbekannter Ausgang ist kein bestätigter Fehler (KA K5).
 - **Fehlende Palette:** Die Regel trifft nicht zu, die nächste entscheidet, am Ende die Jahreszeit. Sichtbar in der Diagnose.
-- **Neustart:** Neu auswerten mit aktuellen Eingängen (K7). Beim Kaleido-Start einmal den aktuellen Sollzustand setzen. Prisma weg: nichts Neues bis zum vollständigen Snapshot.
+- **Neustart (K7):** Kaleido startet mit leerer Sollliste. Luma wertet mit gespeichertem Zustand (inkl. manueller Ausnahmen und Fristen), aktuellen Prisma-Eingängen und aktueller Uhrzeit neu aus und sendet nur, was laut aktuellem Ist und Hoheit wirklich nötig ist. Verpasste Aktionen werden nicht nachgeholt. Das ersetzt die ältere Formulierung „beim Start einmal den Sollzustand setzen“ (KALEIDO-SEND, 07.12.), Widerspruch aus CG Delta 3 aufgelöst. Prisma weg: nichts Neues bis zum vollständigen Snapshot.
+- **Störungen (K4/K5/K7):** Eine fehlerhafte, unvollständige oder verspätete Auswertung widerruft keinen gültigen Sollzustand. Ist das Plugin gestört, wird nichts Neues gesendet und Bestehendes bleibt stehen; nach der Rückkehr neu auswerten. Bei HA-Ausfall wird die Warteschlange verworfen. „Ausgang unbekannt“ führt nicht zu blindem Wiederholen; neu entschieden wird anhand von Rückmeldung und aktuellem Ist.
 - Rampen könnten später ein gemeinsamer Kaleido-Baustein werden, erst wenn ein zweites Plugin sie braucht.
 
 ---
@@ -213,7 +227,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 ## 7. Einrichtung, Test, Simulation
 
 ### 7.1 Einrichtungsmodus (SOLL, P36 Frage 6, KA K19)
-- Bis zum Abschluss ist **keine Logik aktiv** und es wird nichts gesendet.
+- Bis zum Abschluss ist **keine Regel-Logik aktiv** und Luma sendet **nichts von selbst**. Erlaubt sind nur Aktionen, die Benni in der Einrichtung ausdrücklich auslöst (geführter Farbtest, Einmessen), über den normalen Sendeweg mit Hoheitsprüfung. So ist K19 Kriterium 2 („nichts gesendet“) zu lesen; sonst wären Farbtest und Einmessen in der Einrichtung unmöglich (Widerspruch aus CG Delta 4 aufgelöst).
 - Umfang: Geräteprofile anlegen, Lampen zuordnen, Farbkatalog je Profil geführt durchtesten, Standardpaletten sind mitgeliefert. Eigene Paletten danach.
 - **Lampenbeitrag einmessen** (nachts, alle Wohnzimmerlampen 100 %); Ergebnis setzt die Aus-Schwelle von Raum dunkel (An-Schwelle + Beitrag + Reserve). Neu einmessen per Knopf.
 - Quellen-Standards (§5.3) werden hier gesetzt.
@@ -228,6 +242,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 ### 7.3 Simulation (SOLL, KA K10)
 - Eingänge und optional Uhrzeit überschreiben, echte Lampen reagieren. Szenario-Knopf „Raum dunkel erzwingen“ deklariert Luma selbst.
 - Banner, Auto-Ende nach 60 min, nach Neustart beendet, im Journal als „simuliert“, nichts geht nach Prisma.
+- Die Simulation arbeitet nur auf einer **Kopie** des Luma-Zustands; echter Zustand und echte Fristen bleiben unverändert. Bei Ende, Abbruch oder Fehler wird mit den echten Eingängen neu ausgewertet, kein alter Lampenzustand wiederhergestellt. Offline-Replay und Offline-Simulation steuern nie echte Lampen (KA K10).
 
 ### 7.4 Modulschalter
 - Luma pausieren = Rückweg auf die alte Light Policy (K3, Big Bang für das gesamte Licht).
@@ -249,11 +264,11 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 Atmosphäre des Bildschirms als Palette, kein Ambilight. Volle Details und offene Punkte in [#57](https://github.com/levtos/benni_light_policy/issues/57).
 
 **SOLL:**
-- Ein Einzelbild je Intervall vom LG C4 (Start 30 s, Rückfall 60 s), Übergang Start 5 s.
+- Ein Einzelbild je Intervall vom LG C4. **Vorschlagswerte**, erst durch die technische Abnahme zu bestätigen: 30 s Intervall, 5 s Übergang, 60 s als mögliche Rückfalloption (kein beschlossener 30-s-Betrieb, kein Pflicht-Rückfall).
 - Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte.
 - Räumliche Verteilung auf frei positionierte Leuchten (Referenzraum mit fünf Leuchten).
 - Bildrand **je Spiel** ausblendbar (je Seite, gespeichert als Anteil); Standard bei unbekanntem Spiel.
-- Medienübergreifend gedacht (auch Filme/Serien), Aktivierung je Quelle/Titel wie §5.3.
+- Medienübergreifend gedacht (auch Filme/Serien). **Wie** Screen Harmony je Quelle/Titel eingeschaltet wird, ist offen: §5.3 kennt bisher nur Standard, Movie Time und Palette, keinen dynamischen Bildmodus (O9).
 - Bestehende Gates, Prioritäten, manuelle Ausnahmen bleiben unverändert.
 - Keine neue Hardware, keine Bildhistorie, keine privaten Bilder in Repo/Journal.
 
@@ -292,14 +307,18 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
 | O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
+| O9 | Screen Harmony einschalten: als vierte Auswahl je Quelle/Titel neben Standard, Movie Time, Palette? | Benni (Verhalten), BEDINGT |
+| O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
+| O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
 
 ---
 
 ## 13. Abnahme (Rahmen)
 1. Prisma-Bedarfsliste vollständig vorhanden und geprüft (G2).
 2. Einrichtungsmodus: ohne Abschluss keine Logik, kein Senden.
-3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests aus Light Policy und Scene Presets laufen gegen Luma.
-4. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
-5. Big-Bang-Umstieg und Rückweg auf die alte Light Policy funktionieren (K3, V1).
-6. Bekannte Bestandsfehler (§10) behoben.
-7. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
+3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests aus Light Policy und Scene Presets laufen gegen Luma. Replay berücksichtigt Eingänge, Konfigurationsstand, Ausgangszustand, Fristen und Rückmeldungen (K4); Smart Shuffle und Timer sind im Replay reproduzierbar.
+4. Gegenbeispiele: Simulation verändert keine echte Frist; Abbruch während eines Farbablaufs führt zu neuer echter Auswertung; Neustart mit gespeicherter manueller Ausnahme spielt keinen alten Befehl ab.
+5. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
+6. Big-Bang-Umstieg und Rückweg auf die alte Light Policy funktionieren (K3, V1).
+7. Bekannte Bestandsfehler (§10) behoben.
+8. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
