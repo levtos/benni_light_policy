@@ -320,8 +320,8 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Dynamisch“ je Quelle/Titel (§5.3, §9) | erledigt |
 | O14 | ~~Bei Eltern~~ **entschieden 13.12.: C** (Anwesenheitssimulation auch bei Eltern, §5.6) | erledigt |
 | O17 | **Idee Benni 13.12.: „Fernsehabend“ in der Simulation.** Die Screen-Harmony-Kette spielt statt des Live-Bilds eine Bildfolge aus einem Archiv ab (eigene Bilder/Wallpaper oder aufgenommene Farbfolgen), z. B. alle 5–20 s, in Schleife, bis jemand heimkommt. Variante: Bias Light (Govee) als Fernsehflackern, nur mit sicherem Rückweg in den Video-Modus (eigene Integration/Fork prüfen). RGB-Ring ist heute exklusiv für Benachrichtigungen (AKTE-C, K1) und dürfte nur mit Regeländerung mitmachen. | Idee, später |
-| O15 | **Besuch + Sleep:** Sitzt Besuch noch im Wohnzimmer, wenn Benni schlafen geht, macht Sleep dort alles aus; der Taster gibt nur 3 min Nachtlicht. Siehe §14 S12 | Benni (Verhalten) |
-| O16 | **Schlafzimmer (und weitere Räume):** Die Regelkette ist nur fürs Wohnzimmer beschrieben. Läuft im Schlafzimmer Automatik (welche) oder nur Taster? Siehe §14 S17 | Benni (Verhalten) |
+| O15 | ~~Besuch + Sleep~~ **entfällt 13.12.** (offener Loft, Wohn- und Schlafbereich in einem Raum; unrealistischer Randfall, keine Sonderregel) | erledigt |
+| O16 | ~~Schlafzimmer~~ **geklärt 13.12.:** Die Wohnung ist ein offener Loft. Der Schlafbereich ist eine Lichtgruppe wie die anderen im Wohnbereich; die Regelkette gilt für alle freigegebenen Gruppen, welche Gruppe je Tagesphase leuchtet, ist Einstellung (§5.1). Eigener Raumtaster bleibt. | erledigt |
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
@@ -357,12 +357,12 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S9 | Abends Film auf Apple TV | Quellen-Standard Movie Time → Wohnzimmer dunkel; Bias Light via Pluggy | ✓ |
 | S10 | Film zu Ende / TV aus | Movie Time endet → normale Kette, sanftes Einschalten | ✓ |
 | S11 | Gewitter am Nachmittag | Raum dunkel → sofort an; aus erst nach ≥15 min an und 5 min am Stück hell (kein Flackern) | ✓ |
-| S12 | Besuch sitzt noch im Wohnzimmer, Benni geht ins Bett | Sleep → Hard-Off überall; Taster gibt nur 3 min Nachtlicht | **? O15** |
+| S12 | Ins Bett gehen | Bettschalter → Sleep → Hard-Off im ganzen Loft (sanft mit Ausschaltzeit); eine vorher gesetzte Raumtaster-Überstimmung endet | ✓ |
 | S13 | Lampe per App ausgemacht, später wird es dunkel | bleibt aus bis Gegentaste, Sleep oder „wirklich weg“ (bewusst akzeptiert 08.12.) | ✓ |
 | S14 | Tagesphasenwechsel abends | Helligkeit/Weißton wechseln mit der globalen Wechselzeit | ✓ |
 | S15 | HA- oder Kaleido-Neustart am Abend | neu auswerten, nur nötige Befehle, manuelle Ausnahmen bleiben | ✓ |
 | S16 | Prisma kurz weg | nichts Neues senden, Lampen bleiben, nach vollständigem Snapshot neu auswerten | ✓ |
-| S17 | Abends im Schlafzimmer | nur Raumtaster beschrieben; ob Automatik läuft, ist offen | **? O16** |
+| S17 | Abends im Schlafbereich | Schlafbereich ist eine Lichtgruppe im offenen Loft; leuchtet, wenn sie für die Tagesphase freigegeben ist; Raumtaster wirkt wie überall | ✓ |
 | S18 | Kochen in der Küche | Taster „an“ → Weißton und Helligkeit der Tagesphase | ✓ |
 | S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Movie Time oder Dynamisch | ✓ |
 | S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Dynamisch mit Standard-Bildrand | ✓ |
