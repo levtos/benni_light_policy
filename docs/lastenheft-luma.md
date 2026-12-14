@@ -76,7 +76,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | # | Wahrheit | Wofür | Bekannter Stand |
 |---|---|---|---|
 | E1 | Tagesphase, 12 Varianten (4 Hauptphasen × 3) | Helligkeit, Kelvin, Palette, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
-| E2 | Raum dunkel ja/nein (Wohnzimmer-Sensor, Debounce, Rückfall Außenschwellen) | Lux-Gate | beschlossen 08.12. (F56), Bau ungeprüft |
+| E2 | Raum dunkel ja/nein, berechnet aus dem **Tageslichtanteil** = gemessene Helligkeit minus erwarteter Beitrag der eingeschalteten Lampen (Benni 14.12.); Hauptsensor Tablet, Rückfall Wohnzimmersensor, dann Außenschwellen; geglättet | Lux-Gate | beschlossen 08.12./14.12., Bau ungeprüft |
 | E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
 | E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
@@ -159,7 +159,8 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
 - Einschalten sofort; ausschalten erst, wenn mindestens **15 min** an **und** **5 min am Stück** hell.
 - Rückfall bei Sensorausfall: Außenschwellen (Winter 250/400, Frühling/Herbst 350/500, Sommer 400/550 lx).
-- Henne-Ei-Schutz: Einmessen des eigenen Lampenbeitrags im Einrichtungsmodus (§7.1).
+- Henne-Ei-Schutz (Benni 14.12.): Prisma rechnet mit dem **Tageslichtanteil**, also Messwert minus erwarteter Beitrag der gerade eingeschalteten Lampen (je Lampe/Gruppe und Helligkeit eingemessen, §7.1). Eingeschaltetes Licht schaltet sich so nicht selbst aus. Das ersetzt die frühere Krücke „Aus-Schwelle = An-Schwelle + Beitrag + Reserve“.
+- **Rollo wird nicht herausgerechnet:** Ein heruntergefahrenes Rollo macht den Raum wirklich dunkler, also darf Licht angehen. Der Rollostand erscheint nur als Erklärung in der Warum-Ansicht („Raum dunkel, Rollo unten“), nicht in der Rechnung.
 - Wetterregel R10 entfällt.
 
 ### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
@@ -233,7 +234,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 ### 7.1 Einrichtungsmodus (SOLL, P36 Frage 6, KA K19)
 - Bis zum Abschluss ist **keine Regel-Logik aktiv** und Luma sendet **nichts von selbst**. Erlaubt sind nur Aktionen, die Benni in der Einrichtung ausdrücklich auslöst (geführter Farbtest, Einmessen), über den normalen Sendeweg mit Hoheitsprüfung. So ist K19 Kriterium 2 („nichts gesendet“) zu lesen; sonst wären Farbtest und Einmessen in der Einrichtung unmöglich (Widerspruch aus CG Delta 4 aufgelöst).
 - Umfang: Geräteprofile anlegen, Lampen zuordnen, Farbkatalog je Profil geführt durchtesten, Standardpaletten sind mitgeliefert. Eigene Paletten danach.
-- **Lampenbeitrag einmessen** (nachts, alle Wohnzimmerlampen 100 %); Ergebnis setzt die Aus-Schwelle von Raum dunkel (An-Schwelle + Beitrag + Reserve). Neu einmessen per Knopf.
+- **Lampenbeitrag einmessen** (nachts, Lampen bzw. Gruppen nacheinander, auf mehreren Helligkeitsstufen); das Ergebnis nutzt Prisma, um den Tageslichtanteil zu berechnen (§5.2). Neu einmessen per Knopf, z. B. nach Umsetzen eines Sensors oder Lampentausch.
 - Quellen-Standards (§5.3) werden hier gesetzt.
 - Hinweis, wenn die alte Light Policy noch aktiv ist (vom Plugin-Manifest deklariert).
 
