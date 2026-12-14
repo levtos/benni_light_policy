@@ -76,12 +76,12 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | # | Wahrheit | Wofür | Bekannter Stand |
 |---|---|---|---|
 | E1 | Tagesphase, 12 Varianten (4 Hauptphasen × 3) | Helligkeit, Kelvin, Palette, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
-| E2 | Raum dunkel ja/nein, berechnet aus dem **Tageslichtanteil** = gemessene Helligkeit minus erwarteter Beitrag der eingeschalteten Lampen (Benni 14.12.); Hauptsensor Tablet, Rückfall Wohnzimmersensor, dann Außenschwellen; geglättet | Lux-Gate | beschlossen 08.12./14.12., Bau ungeprüft |
+| E2 | Raum dunkel ja/nein, berechnet aus dem **Tageslichtanteil** = gemessene Helligkeit minus erwarteter Beitrag der eingeschalteten Lampen (Benni 14.12.); Hauptsensor Tablet, Rückfall Wohnzimmersensor, dann Außenschwellen; geglättet | Lux-Gate | beschlossen 08.12./14.12., Bau ungeprüft; **je Raum mit eigenem Sensor** (Wohnbereich, Flur) |
 | E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
 | E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
 | E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
-| E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG |
+| E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG. **Wunsch 14.12.:** schnelleres „Wohnung verlassen“ über den Etagentür-Kontakt (Tür auf/zu, danach keine Bewegung drinnen → verlassen; Licht mit 30 s Nachleuchten aus). Ist eine Anwesenheits-Wahrheit in Prisma, Luma reagiert nur auf „away“ (O21) |
 | E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
 | E9 | Anlass: Jahreszeit, Kalenderereignis | Palettenwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
@@ -172,6 +172,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - **Movie Time läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
 - Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
+- **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Movie Time und wird die Wiedergabe pausiert, geht im Wohnzimmer gedimmtes Licht an (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
 - **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst eine Palette zugeordnet wird (z. B. Geburtstagslied). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
@@ -182,7 +183,11 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 - **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
   - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe und Movie Time. Hält bis „aus“. Ist **kein Wach-Signal**.
   - **Schlafbeginn beendet die Überstimmung** (Benni 13.12., O1 = B): Wer abends „an“ gedrückt hat und mit dem Bettschalter schlafen geht, bekommt wie gewohnt Hard-Off.
-  - **„an“ während Sleep = Nachtlicht mit Timer** (Benni 13.12.): kein Wach-Signal, Sleep bleibt bestehen. Es kommt ein eigenes **Nachtlicht** (einstellbar; Standardvorschlag warmweiß, sehr gedimmt) statt des normalen Lichts der Nacht-Tagesphase, und es geht nach einem Timer sanft wieder aus (Standard **3 min**, einstellbar; erneutes Drücken startet den Timer neu). Gedacht für den Gang zur Toilette. Ersetzt die Folge aus Frage 2 vom 08.12. („bei Sleep gilt das Helligkeitsprofil der Nacht-Phase“).
+  - **„an“ während Sleep = Nachtweg** (Benni 13.12., verfeinert 14.12.): kein Wach-Signal, Sleep bleibt bestehen. Gedacht für den Weg Bett → Küche → Flur → Bad und zurück. Ersetzt die Folge aus Frage 2 vom 08.12. („bei Sleep gilt das Helligkeitsprofil der Nacht-Phase“).
+    - Die **Nachtweg-Lampen** gehen an: eine einstellbare Auswahl (z. B. eine Lampe im Schlafbereich, eine im Wohnbereich), als **Nachtlicht** (einstellbar; Standard warmweiß, sehr gedimmt). Die Flurlampe kommt wie gewohnt über den Bewegungsmelder (Nachtstufe).
+    - **Hinweg:** Erkennt der Flur-Bewegungsmelder Bewegung, gehen die Nachtweg-Lampen kurz danach aus (Standard 20 s), Benni ist dann im Bad. Das Badlicht bleibt manuell.
+    - **Rückweg:** Jede weitere Bewegung im Flur während des Nachtwegs schaltet die Nachtweg-Lampen wieder an, für eine Rückweg-Zeit (Standard 60 s), danach sanft aus.
+    - **Ende:** Der Nachtweg endet nach einer Zeit ohne Flurbewegung (Standard 15 min) oder mit „aus“. Kommt nach „an“ gar keine Flurbewegung, gehen die Lampen nach dem Nachtlicht-Timer aus (Standard 3 min).
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
   - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Movie Time zurück, kein Auto-Ende.
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
@@ -205,6 +210,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
 - **Flur:** zwei Stufen **Wach** und **Nacht**, je eine Kelvin-Definition mit eigener Helligkeit (Anhalt: Nacht ~2700 K, Wach ~3500–4000 K), Auto-Off (Bestand 120 s). Nacht = Orientierungslicht während Sleep.
+- **Flur richtet sich nach seiner eigenen Helligkeit** (Benni 14.12.): Bewegung im Flur schaltet das Licht ein, wenn der **Flur selbst** dunkel ist (eigener Lux-Wert des Bewegungsmelders, Standard-Schwelle 100 lx, einstellbar), unabhängig von Außen- und Wohnzimmerhelligkeit. Grund: Der Flur hat kein Fenster; ist die Verbindungstür angelehnt, ist er dunkel, auch wenn es draußen hell ist. Die Lux-Schwelle entscheidet nur beim Einschalten; ausgeschaltet wird über „keine Bewegung“, daher schaltet sich das Flurlicht nicht selbst aus. Allgemein: Jeder Raum mit eigenem Lux-Sensor bekommt sein eigenes „Raum dunkel“ in Prisma (§3 E2).
 - **Bad:** nur Schalter (Shelly, an/aus). Vergessensschutz **3600 s**; bei „wirklich weg“ schon früher aus.
 - Flur und Bad nehmen beim Start denselben Prüfpfad wie das Wohnzimmer (Bestandsfehler G17 beheben).
 
@@ -326,6 +332,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O18 | Ist die Winter-Rückfallschwelle außen (250/400 lx) zu streng? Der Referenzfall S21 (255 lx) war schon zu dunkel. Betrifft nur den Rückfall ohne gültigen Raumwert | Standardwert, bei Abnahme justieren |
 | O19 | **Komfortkurve aus Messreihe** (Benni 14.12.): Vergleichsmessungen „zu dunkel / zu hell / passt“ sammeln, getrennt nach Tagesphase, Innen-/Außenwert und Lichtzustand, um An-/Aus-Schwellen empirisch festzulegen. Erste Werte 14.12.: außen 255 lx / innen 20 lx bei Licht aus = zu dunkel; Licht ging bei 214 lx außen an, innen danach 28 lx (eigener Lampenbeitrag am Sensor nur ~8 lx, für die Einmessung §7.1 beachten). Kein Lernalgorithmus beschlossen | Messreihe läuft |
 | O20 | **Standort des Wohnzimmer-Lux-Sensors** (Benni 14.12.): steht heute direkt neben dem Fernseher, gedacht für Blendung auf dem TV (Rollo), nicht für „wie hell ist der Raum“. Für E2 braucht es einen Platz, der den Raum vertritt (keine direkte Sonne, nicht unter einer Lampe, etwa auf Sitzhöhe). Optionen: umsetzen oder zweiter Sensor. Dank Prisma-Zuordnung (Symlink-Prinzip) ohne Codeänderung tauschbar. Messreihe O19 erst nach der Entscheidung. **Kandidat 14.12.:** Lichtsensor des Wandtablets (Android-Umgebungslichtsensor über die Companion-App). Erste Auswertung 12.–14.12. (Stundenmittel): grauer Tag Tablet ~3–6 lx / Wohnzimmersensor ~23–29 lx, Abend mit Lampen ~4–9 / ~13–20 lx. Das Tablet sieht anteilig mehr Lampenlicht und weniger Fenster, also eher den Raum; die Skala ist aber eine andere (eigene Schwellen nötig, nicht mitteln) und das Signal springt (0/1 alle paar Sekunden, Glättung in Prisma). Vorschlag: Tablet als Hauptsensor erproben, Wohnzimmersensor als Rückfall; welcher besser zu „zu dunkel“ passt, entscheidet die Messreihe O19. **Richtung Benni 14.12.:** Tablet (hängt gegenüber dem Fenster) als Hauptsensor, Wohnzimmersensor ggf. umgesetzt als Rückfall. Rollostand ist **kein** eigener Eingang für Luma: Ein heruntergefahrenes Rollo macht den Raum dunkler, das misst der Sensor direkt (Wirkungskopplung Rollo → Licht bleibt bewusst zurückgestellt, KA P0.2f) | Richtung steht, Messreihe bestätigt |
+| O21 | **Etagentür als schnelles „verlassen“-Signal:** Unterscheidung Gehen/Kommen (Bewegung vor oder nach der Tür) und kurzes Rausgehen (z. B. Müll) in Prisma festlegen; Folge im ungünstigsten Fall: Licht geht aus und beim Zurückkommen wieder an | Benni (Verhalten), Prisma |
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
@@ -357,7 +364,9 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ (Simulation lief im Bestand nie: BELEG) |
 | S6 | Ankommen während die Simulation läuft | Simulation endet sofort, normale Auswertung (R12) | ✓ |
 | S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über Jahreszeit-Palette; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
-| S8 | Nachts zur Toilette | Flur: Bewegung → Nachtlicht mit Auto-Off; Raumtaster „an“ → Nachtlicht 3 min | ✓ |
+| S8 | Nachts zur Toilette | Bettschalter „an“ → Nachtweg-Lampen gedimmt; Flurbewegung → Flur-Nachtlicht, Nachtweg-Lampen nach 20 s aus; Rückweg: Flurbewegung → Nachtweg-Lampen 60 s an | ✓ |
+| S8b | Film pausiert für den Gang in die Küche | Pause-Licht 20 % nach 5 s; weiter → wieder dunkel | ✓ |
+| S8c | Mittags, Verbindungstür angelehnt, Flur dunkel | Flurbewegung + Flur < 100 lx → Flurlicht an, egal wie hell draußen | ✓ |
 | S9 | Abends Film auf Apple TV | Quellen-Standard Movie Time → Wohnzimmer dunkel; Bias Light via Pluggy | ✓ |
 | S10 | Film zu Ende / TV aus | Movie Time endet → normale Kette, sanftes Einschalten | ✓ |
 | S11 | Gewitter am Nachmittag | Raum dunkel → sofort an; aus erst nach ≥15 min an und 5 min am Stück hell (kein Flackern) | ✓ |
