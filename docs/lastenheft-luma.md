@@ -93,6 +93,31 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 **Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
 
+### 3.1 Abgleich gegen Prisma (14.12.2026, Prisma `main` 501512c)
+
+Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der Code, **nicht** die live eingerichteten Verträge in Bennis Prisma. ✅ vorhanden · 🟡 teilweise / Anpassung nötig · ❌ fehlt.
+
+| # | Stand | Befund |
+|---|---|---|
+| E1 Tagesphase | 🟡 | `day.phase` liefert 10 Phasen, nicht die beschlossenen 12 (Prisma#266 offen) |
+| E2 Raum dunkel | ❌ | nur `outdoor.brightness` (hell/dunkel mit Hysterese). Neu nötig: Raum dunkel **je Raum** (Wohnbereich mit Tablet → Wohnzimmersensor → außen; Flur), aus dem **Tageslichtanteil** (Messwert minus Lampenbeitrag). Der Hysterese-Baustein ist vorhanden |
+| E3 Außenhelligkeit | ✅ | `outdoor.illuminance`, `outdoor.brightness` |
+| E4 Lichtgruppen | ❌ | keine Vorlage |
+| E5 Ist + Herkunft | 🟡 | Herkunft manuell/automatisch vorhanden (#176/#178); Ist-Zustand je logischer Ressource (K8) fehlt |
+| E6 Schlaf | ✅ | `sleep.state_view`, `sleep.flow`; Abbildung Pre-Sleep bleibt BELEG |
+| E7 Anwesenheit | 🟡 | `presence.location`, `.arrival`, `.departure`, `.approaching` vorhanden; Etagentür-Regel fehlt |
+| E8 Medien | 🟡 | `media.lead_device`, `.tv_source`, Titelklassen je Gerät, `media.playback_facts` vorhanden. Für das Pause-Licht fehlt ein eindeutiges „pausiert“ (heute nur „spielt ja/nein“); stabiler Spielschlüssel offen (#274) |
+| E9 Anlass | 🟡 | `season.meteorological`, `day.context`, `day.holiday_at` vorhanden; Kalender-Anlässe für Paletten (z. B. Halloween, Geburtstag) fehlen |
+| E10 Raumtaster | ❌ | keine Vorlage für Tasterereignisse (kurz/lang, an/aus) |
+| E11 Simulation | 🟡 | `simulation.state` vorhanden, aber **„bei Eltern“ → inaktiv** (widerspricht O14 = C) und nur abends/spätabends; anpassen |
+| E12 Palette-Referenz | ❌ | Prisma#259 offen |
+| E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
+| E14 Bildschirmbild | ❌ | Prisma#274 offen (BEDINGT) |
+| E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Haushalt fehlen als Prisma-Wahrheit |
+| Flur-Bewegung | ❌ | keine eigene Vorlage für Bewegung (nur innerhalb der Anwesenheit); für Flurlicht, Nachtweg und Etagentür nötig |
+
+**Ergebnis:** 3 vorhanden, 7 teilweise, 7 fehlen. Nach G2 kommen diese Prisma-Ergänzungen **vor** dem Luma-Fachkern, gebündelt in einem Prisma-Auftrag.
+
 **Gibt Luma zurück:** „Lichtbedarf“ mit Begründung als reine Anzeige (Kaleido, optional über Traber ins Dashboard), keine Eingabe für andere Plugins. Einmessergebnis des Lampenbeitrags als Parameter für E2 (§7).
 
 ---
@@ -320,7 +345,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O2 | Titel/Phase/beides für Gaming-Zuordnung ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) | vertagt |
 | O3 | ~~Musik-Regel~~ **entschieden 13.12.: B** (HomePods als normale Quelle, §5.3) | erledigt |
 | O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
-| O5 | Prisma-Bedarfsliste §3 gegen den echten Prisma-Stand prüfen | BELEG, vor jedem Auftrag |
+| O5 | ~~Prisma-Bedarfsliste prüfen~~ **erledigt 14.12.** (§3.1); offen bleibt der Abgleich mit den live eingerichteten Verträgen | teilweise |
 | O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
 | O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
