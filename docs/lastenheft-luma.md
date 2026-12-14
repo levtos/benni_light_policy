@@ -322,6 +322,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O17 | **Idee Benni 13.12.: „Fernsehabend“ in der Simulation.** Die Screen-Harmony-Kette spielt statt des Live-Bilds eine Bildfolge aus einem Archiv ab (eigene Bilder/Wallpaper oder aufgenommene Farbfolgen), z. B. alle 5–20 s, in Schleife, bis jemand heimkommt. Variante: Bias Light (Govee) als Fernsehflackern, nur mit sicherem Rückweg in den Video-Modus (eigene Integration/Fork prüfen). RGB-Ring ist heute exklusiv für Benachrichtigungen (AKTE-C, K1) und dürfte nur mit Regeländerung mitmachen. | Idee, später |
 | O15 | ~~Besuch + Sleep~~ **entfällt 13.12.** (offener Loft, Wohn- und Schlafbereich in einem Raum; unrealistischer Randfall, keine Sonderregel) | erledigt |
 | O16 | ~~Schlafzimmer~~ **geklärt 13.12.:** Die Wohnung ist ein offener Loft. Der Schlafbereich ist eine Lichtgruppe wie die anderen im Wohnbereich; die Regelkette gilt für alle freigegebenen Gruppen, welche Gruppe je Tagesphase leuchtet, ist Einstellung (§5.1). Eigener Raumtaster bleibt. | erledigt |
+| O18 | Ist die Winter-Rückfallschwelle außen (250/400 lx) zu streng? Der Referenzfall S21 (255 lx) war schon zu dunkel. Betrifft nur den Rückfall ohne gültigen Raumwert | Standardwert, bei Abnahme justieren |
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
@@ -366,3 +367,4 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S18 | Kochen in der Küche | Taster „an“ → Weißton und Helligkeit der Tagesphase | ✓ |
 | S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Movie Time oder Dynamisch | ✓ |
 | S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Dynamisch mit Standard-Bildrand | ✓ |
+| S21 | **Live-Referenz 14.12.2026** (trüber Winternachmittag): Raum 20 lx gültig, außen 255 lx („bright“), zuhause, wach, keine Ausnahme | Raum dunkel (<40 lx) → Licht der Tagesphase an. Die Außenhelligkeit allein darf bei gültigem Raumwert nie sperren. Die alte Light Policy hat hier fälschlich gesperrt (Rückfall-Außenschwelle). Regressionstest; dazu Gegenfall: Raumwert fehlt/ungültig → Außen-Rückfall greift | ✓ |
