@@ -58,14 +58,14 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 | **Lichtgruppe** | Benannte Lampenmenge. **Prisma-Wahrheit** (Mitglieder, an/aus, erreichbar). |
 | **Anlass** | Jahreszeit oder Kalenderereignis (früher „Theme“). |
 | **Lichtwunsch** | Luma-Ergebnis je Auswertung: je freigegebener Lichtgruppe Palette (RGB) oder Kelvin-Definition (CCT) + Helligkeit; „aus“ für nicht mehr freigegebene Gruppen. Vollständiger Sollzustand, zur Laufzeit gebildet. |
-| **Movie Time** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light schaltet Pluggy). |
-| **Arbeitslicht** | Taste „an“ lang: Deckenlampe hell, hält Movie Time zurück, bis bewusst aus. |
+| **Theater-Mode** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light bleibt an, schaltet Pluggy). Ein Modus für Film **und** Spiel, kein eigener Gaming-Modus (Benni 15.12.; früher „Theater-Mode“). |
+| **Arbeitslicht** | Taste „an“ lang: Deckenlampe hell, hält Theater-Mode zurück, bis bewusst aus. |
 | **Einrichtungsmodus** | Ersteinrichtung; bis zum Abschluss ist keine Logik aktiv. |
 | **Testmodus / Farbtest** | Farben auf echten Lampen prüfen; Automatik lässt getestete Lampen in Ruhe. |
 | **Simulation** | Eingänge und Uhrzeit überschreiben, echte Lampen reagieren (KA K10). |
 | **Anwesenheitssimulation** | Licht bei Abwesenheit im Dunkeln (fachliche Regel, nicht zu verwechseln mit Simulation oben). |
 
-Entfallen (LEGACY): Szene, Look, Szene→Lampe-Kaskade, Preview, Look-Schalter und HA-Dienste von außen (`apply_look`, `stop_look`), Aqara-Presets, Wetterregel R10, TMC, Night-Hold, Eltern-Sperre für Movie Time, Cosmo.
+Entfallen (LEGACY): Szene, Look, Szene→Lampe-Kaskade, Preview, Look-Schalter und HA-Dienste von außen (`apply_look`, `stop_look`), Aqara-Presets, Wetterregel R10, TMC, Night-Hold, Eltern-Sperre für Theater-Mode, Cosmo.
 
 ---
 
@@ -189,15 +189,15 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Wetterregel R10 entfällt.
 
 ### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
-- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen: *Standard* (die normale Kette läuft weiter, am Ende die Jahreszeit-Palette), *Movie Time* (dunkel), eine *feste Palette* oder *Dynamisch* (Screen Harmony, §9; Benni 13.12., O9 = A). Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
+- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen: *Standard* (die normale Kette läuft weiter, am Ende die Jahreszeit-Palette), *Theater-Mode* (dunkel), eine *feste Palette* oder *Dynamisch* (Screen Harmony, §9; Benni 13.12., O9 = A). Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
 - Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
 - Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
 - Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
 - Raum nicht dunkel (Prio 3) schlägt alles ab Prio 4, auch Gaming und Kino.
-- **Movie Time läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
+- **Theater-Mode läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
 - Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
-- **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Movie Time und wird die Wiedergabe pausiert, geht im Wohnzimmer gedimmtes Licht an (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
+- **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Theater-Mode und wird die Wiedergabe pausiert, geht im Wohnzimmer gedimmtes Licht an (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
 - **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst eine Palette zugeordnet wird (z. B. Geburtstagslied). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
@@ -206,7 +206,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Herkunft noch unklar** (Prisma meldet „unknown“, solange die Zuordnung läuft): Auf dieser einen Lampe überstimmt Luma nichts automatisch. Korrigiert Prisma die Herkunft nachträglich, wird das berücksichtigt, ohne eine berechtigte manuelle Ausnahme versehentlich zu löschen. Eine fehlgeschlagene Herkunftsanmeldung wird als Fehler protokolliert; ein danach bestätigtes „manuell“ gilt als manuell (KA K6).
 - Bei laufendem Farbwechsel steigt **nur die betroffene Lampe** aus und kommt nach Ende der Ausnahme wieder rein. Ausgefallene Lampe: draußen, solange Prisma „nicht erreichbar“ meldet. Sind alle draußen, endet der Ablauf.
 - **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
-  - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe und Movie Time. Hält bis „aus“. Ist **kein Wach-Signal**.
+  - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe und Theater-Mode. Hält bis „aus“. Ist **kein Wach-Signal**.
   - **Schlafbeginn beendet die Überstimmung** (Benni 13.12., O1 = B): Wer abends „an“ gedrückt hat und mit dem Bettschalter schlafen geht, bekommt wie gewohnt Hard-Off.
   - **„an“ während Sleep = Nachtweg** (Benni 13.12., verfeinert 14.12.): kein Wach-Signal, Sleep bleibt bestehen. Gedacht für den Weg Bett → Küche → Flur → Bad und zurück. Ersetzt die Folge aus Frage 2 vom 08.12. („bei Sleep gilt das Helligkeitsprofil der Nacht-Phase“).
     - Die **Nachtweg-Lampen** gehen an: eine einstellbare Auswahl (z. B. eine Lampe im Schlafbereich, eine im Wohnbereich), als **Nachtlicht** (einstellbar; Standard warmweiß, sehr gedimmt). Die Flurlampe kommt wie gewohnt über den Bewegungsmelder (Nachtstufe).
@@ -214,7 +214,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
     - **Rückweg:** Die nächste Bewegung im Flur (Rückkehr aus dem Bad) schaltet die Nachtweg-Lampen wieder an, für die Rückweg-Zeit (Standard 60 s, bei Bedarf 90 s), danach sanft aus. **Damit ist der Nachtweg beendet**; es brennt nichts nach, damit Benni schnell wieder einschläft (Benni 14.12., Loft, Weg ca. 3 m).
     - **Früheres Ende:** „aus“ beendet den Nachtweg sofort. Kommt nach „an“ gar keine Flurbewegung, gehen die Lampen nach dem Nachtlicht-Timer aus (Standard 3 min). Kommt nach dem Hinweg keine Rückweg-Bewegung, endet der Nachtweg still nach einer Höchstdauer (Standard 30 min), ohne dass dabei Licht brennt.
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
-  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Movie Time zurück, kein Auto-Ende.
+  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Theater-Mode zurück, kein Auto-Ende.
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
 
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
@@ -392,8 +392,8 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S8 | Nachts zur Toilette | Bettschalter „an“ → Nachtweg-Lampen gedimmt; Flurbewegung → Flur-Nachtlicht, Nachtweg-Lampen nach 20 s aus; Rückweg: Flurbewegung → Nachtweg-Lampen 60 s an, dann Nachtweg beendet | ✓ |
 | S8b | Film pausiert für den Gang in die Küche | Pause-Licht 20 % nach 5 s; weiter → wieder dunkel | ✓ |
 | S8c | Mittags, Verbindungstür angelehnt, Flur dunkel | Flurbewegung + Flur < 100 lx → Flurlicht an, egal wie hell draußen | ✓ |
-| S9 | Abends Film auf Apple TV | Quellen-Standard Movie Time → Wohnzimmer dunkel; Bias Light via Pluggy | ✓ |
-| S10 | Film zu Ende / TV aus | Movie Time endet → normale Kette, sanftes Einschalten | ✓ |
+| S9 | Abends Film auf Apple TV | Quellen-Standard Theater-Mode → Wohnzimmer dunkel; Bias Light via Pluggy | ✓ |
+| S10 | Film zu Ende / TV aus | Theater-Mode endet → normale Kette, sanftes Einschalten | ✓ |
 | S11 | Gewitter am Nachmittag | Raum dunkel → sofort an; aus erst nach ≥15 min an und 5 min am Stück hell (kein Flackern) | ✓ |
 | S12 | Ins Bett gehen | Bettschalter → Sleep → Hard-Off im ganzen Loft (sanft mit Ausschaltzeit); eine vorher gesetzte Raumtaster-Überstimmung endet | ✓ |
 | S13 | Lampe per App ausgemacht, später wird es dunkel | bleibt aus bis Gegentaste, Sleep oder „wirklich weg“ (bewusst akzeptiert 08.12.) | ✓ |
@@ -402,6 +402,6 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S16 | Prisma kurz weg | nichts Neues senden, Lampen bleiben, nach vollständigem Snapshot neu auswerten | ✓ |
 | S17 | Abends im Schlafbereich | Schlafbereich ist eine Lichtgruppe im offenen Loft; leuchtet, wenn sie für die Tagesphase freigegeben ist; Raumtaster wirkt wie überall | ✓ |
 | S18 | Kochen in der Küche | Taster „an“ → Weißton und Helligkeit der Tagesphase | ✓ |
-| S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Movie Time oder Dynamisch | ✓ |
+| S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Theater-Mode oder Dynamisch | ✓ |
 | S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Dynamisch mit Standard-Bildrand | ✓ |
 | S21 | **Live-Referenz 14.12.2026** (trüber Winternachmittag): Raum 20 lx gültig, außen 255 lx („bright“), zuhause, wach, keine Ausnahme | Raum dunkel (<40 lx) → Licht der Tagesphase an. Die Außenhelligkeit allein darf bei gültigem Raumwert nie sperren. Die alte Light Policy hat hier fälschlich gesperrt (Rückfall-Außenschwelle). Regressionstest; dazu Gegenfall: Raumwert fehlt/ungültig → Außen-Rückfall greift | ✓ |
