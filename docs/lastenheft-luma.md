@@ -371,7 +371,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
 | O22 | **Party (Benni 15.12.):** eigener Party-Ordner oder Cover des laufenden Titels? Benni neigt zum Ordner, weil ein einzelnes Cover wenig hergibt. | Benni |
 | O23 | **Katalog-Rundung:** Bildfarben auf Katalogfarben runden (heutige Regel, §9) oder direkt senden und nur an den Farbraum der Lampe anpassen (stufenlose Übergänge)? Größe des Grundfarbenkatalogs je Hersteller (Benni: evtl. 128/256). | technisch, per Test |
-| O24 | **Idee Claude 15.12.: Helligkeit stufenlos ergänzen** statt An/Aus-Schwellen (40/90 lx): Die Tagesphase gibt eine Ziel-Helligkeit vor, die Lampen füllen nur auf, was das Tageslicht nicht schafft. Hängt an O19/O20. | Idee, Erläuterung an Benni |
+| O24 | ~~Helligkeit stufenlos ergänzen~~ **entschieden 15.12.: spätere Ausbaustufe.** Erster Bau mit Schalter-Logik (40/90 lx, §5.2). Später gibt die Tagesphase eine Ziel-Helligkeit vor, und die Lampen füllen nur auf, was das Tageslicht nicht schafft. Gerechnet wird dabei **immer mit dem Tageslichtanteil**, das eigene Lampenlicht fließt nicht ein (Benni 15.12.; sonst regeln sich die Lampen über ihr eigenes Licht selbst herunter). Umstieg erst, wenn die Messreihe (O19/O20) einen tauglichen Sensor bestätigt. | Ausbaustufe |
 | O25 | **Idee Claude 15.12.: Kelvin als Kurve** mit 3–4 Stützwerten statt zwölf Stufen, gleitend über den Tag. Für Benni nicht kritisch. | Idee, später |
 | O26 | Vorrang, wenn zwei Anlässe gleichzeitig gelten (z. B. 3. Advent und Geburtstag) | Benni, klein |
 | O27 | Name für den dynamischen Modus: „Dynamisch“ (gilt) oder „Immersiv“ (Vorschlag Claude) | Benni, optional |
