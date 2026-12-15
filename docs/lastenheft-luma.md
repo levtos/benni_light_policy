@@ -1,6 +1,6 @@
 # Lastenheft Luma – gemeinsames Licht-Plugin für Kaleido
 
-> **Stand:** 13.12.2026, ergänzt um das ChatGPT-Material aus [#59](https://github.com/levtos/benni_light_policy/issues/59) · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
+> **Stand:** 15.12.2026 (Lichtquellen und Bildordner statt Farbpaletten, Theater-Mode), ergänzt um das ChatGPT-Material aus [#59](https://github.com/levtos/benni_light_policy/issues/59) · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
 > **Was das ist:** Die Zusammenführung aller bisher getroffenen Licht-Entscheidungen in **einem** Dokument. Neu entschieden wird hier nichts. Wo sich Quellen widersprechen, gilt die jüngste Entscheidung von Benni. Das ist jeweils vermerkt.
 > **Name:** „Luma“ ist der Name aus dem Weltenbuch (`control/docs/herde/weltenbuch.md`) für das zusammengelegte Plugin aus Funkel und Pinsel (Kaleido K2). Eine technische Umbenennung von Repos ist damit nicht freigegeben.
 > **Ablage:** vorerst hier im Repo `benni_light_policy` (heutige Light Policy, Vorläufer von Funkel). Wenn das neue Luma-Repo entsteht, zieht das Dokument dorthin um.
@@ -30,7 +30,7 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 | Luma besitzt | Luma besitzt nicht |
 |---|---|
 | Lichtregeln (Prioritätskette, Tagesphase, Kino, Gaming, Wecken, Sleep, Raumtaster) | Wahrheiten über die Welt → **Prisma** (Tagesphase, Anwesenheit, Schlaf, Raum dunkel, Lichtgruppen, Medien, manuell/automatisch) |
-| Gestaltung (Farbkatalog, Geräteprofile, Farbpaletten, Kelvin-Definitionen) | Senden an HA → **gemeinsamer Sendeweg im Kaleido-Kern** (Anmeldung bei Prisma, Journal, Rückmeldung) |
+| Gestaltung (Farbkatalog, Geräteprofile, Lichtquellen und Bildordner, Kelvin-Definitionen) | Senden an HA → **gemeinsamer Sendeweg im Kaleido-Kern** (Anmeldung bei Prisma, Journal, Rückmeldung) |
 | Abläufe (sanftes Ein/Aus, Wechsel, Farbwechsel, Wecklicht-Verlauf) | Steckdosen inkl. Bias Light → **Pluggy** (eigenes kleines Plugin, F56 Frage 5) |
 | Einrichtung, Farbtest, Simulation des eigenen Plugins | RGB-Ring → **Benachrichtigungen** (eigener Eintrag, nicht Luma) |
 | Begründung jeder Entscheidung (Warum-Ansicht) | Wahrheiten anderer Plugins: Luma liest nur Prisma, nie Ausgaben anderer Plugins (KA K1) |
@@ -43,7 +43,7 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 - **G7** Bestehende Regeln, Algorithmen und Tests aus Light Policy und Scene Presets werden übernommen, wo sie passen.
 - **K7** Nach Neustart oder Ausfall neu berechnen, nichts wiederherstellen, nichts nachholen.
 - **V1** Kein Shadow-Modus. Umstieg: alte Light Policy aus, Luma an, bei Problemen zurück.
-- Die Wohnung bleibt im schlimmsten Fall **nicht dunkel** (F56/P36, fehlende Palette).
+- Die Wohnung bleibt im schlimmsten Fall **nicht dunkel** (F56/P36): Fällt jede Bildquelle aus, leuchtet das eingebaute Standardbild (§4.3).
 
 ---
 
@@ -51,21 +51,22 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 
 | Begriff | Bedeutung |
 |---|---|
-| **Farbkatalog** | Zentrale Liste aller Farben (Katalogfarben + Unterfarben). Paletten verweisen darauf, kopieren keine Werte. |
+| **Farbkatalog** | Zentrale Liste von Grundfarben je Hersteller bzw. Geräteprofil (Katalogfarben + Unterfarben). Grundlage für Farbtest, Profilkorrektur und Farbsperren. Ob Bildfarben auf ihn gerundet werden, ist offen (O23). |
 | **Geräteprofil** | Frei angelegter Lampentyp (z. B. „Hue Leiste“). Hält nur Abweichungen vom Katalog. |
-| **Farbpalette** (kurz Palette) | Benannte Auswahl von Katalogfarben (Winter, Halloween, Diablo …) mit Dynamik (statisch/dynamisch, Intervall, Übergang). Keine festen Lampen. |
-| **Kelvin-Definition** | Weißton je Tagesphase (statisch) oder Verlauf (z. B. Wecklicht). Unabhängig von Paletten. |
+| **Lichtquelle** | Woher das farbige Licht seine Farben nimmt (Benni 15.12.): **live** (Fernseher, PC, eventuell Wand-Dashboard), **Bildordner** oder **Cover** des laufenden Mediums. Das Bild liefert nur Farben, die Helligkeit kommt aus den Luma-Regeln. |
+| **Bildordner** | Nummerierte Einzelbilder (1, 2, 3 …), die als Diashow in Schleife laufen (z. B. alle 15 s ein Bild, weich überblendet), je Anlass oder Jahreszeit, gern mehrere Varianten. Ein Ordner mit **einem** Bild ist ein fester Look. **Ersetzt die Farbpaletten vollständig** (Benni 15.12.). |
+| **Kelvin-Definition** | Weißton je Tagesphase (statisch) oder Verlauf (z. B. Wecklicht). Unabhängig von den Lichtquellen. |
 | **Lichtgruppe** | Benannte Lampenmenge. **Prisma-Wahrheit** (Mitglieder, an/aus, erreichbar). |
 | **Anlass** | Jahreszeit oder Kalenderereignis (früher „Theme“). |
-| **Lichtwunsch** | Luma-Ergebnis je Auswertung: je freigegebener Lichtgruppe Palette (RGB) oder Kelvin-Definition (CCT) + Helligkeit; „aus“ für nicht mehr freigegebene Gruppen. Vollständiger Sollzustand, zur Laufzeit gebildet. |
-| **Theater-Mode** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light bleibt an, schaltet Pluggy). Ein Modus für Film **und** Spiel, kein eigener Gaming-Modus (Benni 15.12.; früher „Theater-Mode“). |
+| **Lichtwunsch** | Luma-Ergebnis je Auswertung: je freigegebener Lichtgruppe Lichtquelle (RGB) oder Kelvin-Definition (CCT) + Helligkeit; „aus“ für nicht mehr freigegebene Gruppen. Vollständiger Sollzustand, zur Laufzeit gebildet. |
+| **Theater-Mode** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light bleibt an, schaltet Pluggy). Ein Modus für Film **und** Spiel, kein eigener Gaming-Modus (Benni 15.12.; früher „Movie Time“). |
 | **Arbeitslicht** | Taste „an“ lang: Deckenlampe hell, hält Theater-Mode zurück, bis bewusst aus. |
 | **Einrichtungsmodus** | Ersteinrichtung; bis zum Abschluss ist keine Logik aktiv. |
 | **Testmodus / Farbtest** | Farben auf echten Lampen prüfen; Automatik lässt getestete Lampen in Ruhe. |
 | **Simulation** | Eingänge und Uhrzeit überschreiben, echte Lampen reagieren (KA K10). |
 | **Anwesenheitssimulation** | Licht bei Abwesenheit im Dunkeln (fachliche Regel, nicht zu verwechseln mit Simulation oben). |
 
-Entfallen (LEGACY): Szene, Look, Szene→Lampe-Kaskade, Preview, Look-Schalter und HA-Dienste von außen (`apply_look`, `stop_look`), Aqara-Presets, Wetterregel R10, TMC, Night-Hold, Eltern-Sperre für Theater-Mode, Cosmo.
+Entfallen (LEGACY): Farbpaletten samt Smart Shuffle und Paletten-Import (ersetzt durch Bildordner, Benni 15.12.), Szene, Look, Szene→Lampe-Kaskade, Preview, Look-Schalter und HA-Dienste von außen (`apply_look`, `stop_look`), Aqara-Presets, Wetterregel R10, TMC, Night-Hold, Eltern-Sperre für Theater-Mode, Cosmo.
 
 ---
 
@@ -75,7 +76,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 | # | Wahrheit | Wofür | Bekannter Stand |
 |---|---|---|---|
-| E1 | Tagesphase, 12 Varianten (4 Hauptphasen × 3) | Helligkeit, Kelvin, Palette, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
+| E1 | Tagesphase, 12 Phasen in 4 Hauptphasen (Gruppierung voraussichtlich 3-4-4-1, M9.1; Entscheidung steht aus) | Helligkeit, Kelvin, Ordnerwahl, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
 | E2 | Raum dunkel ja/nein, berechnet aus dem **Tageslichtanteil** = gemessene Helligkeit minus erwarteter Beitrag der eingeschalteten Lampen (Benni 14.12.); Hauptsensor Tablet, Rückfall Wohnzimmersensor, dann Außenschwellen; geglättet | Lux-Gate | beschlossen 08.12./14.12., Bau ungeprüft; **je Raum mit eigenem Sensor** (Wohnbereich, Flur) |
 | E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
@@ -83,13 +84,14 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
 | E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG. **Regel Benni 14.12.:** schnelles „Wohnung verlassen“ über den Etagentür-Kontakt: Bewegung in der Wohnung erkannt → Etagentür auf **und zu** → Bewegungsmelder (hängt über der Etagentür) erkennt 2 min keine Bewegung → verlassen. Bewegung nach der Tür = gekommen/geblieben. Nur angelehnte Tür (z. B. Müll rausbringen) löst nichts aus, weil kein „zu“. Licht dann mit 30 s Nachleuchten aus. Ist eine Anwesenheits-Wahrheit in Prisma; Luma reagiert nur auf „away“ |
 | E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
-| E9 | Anlass: Jahreszeit, Kalenderereignis | Palettenwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
+| E9 | Anlass: Jahreszeit, Kalenderereignis | Ordnerwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
 | E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen, lief im Bestand nie (BELEG) |
-| E12 | Referenz Palette/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Palette | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
+| E12 | Referenz Lichtquelle/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
 | E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
 | E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
 | E15 | Aktivität (Private Time, Homeoffice, Haushalt, Freizeit/Leerlauf, Gaming) | Prio 4–6 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
+| E16 | Cover des laufenden Mediums (TV, PC, PlayStation, Musik) | Rückfall-Lichtquelle (§4.3) | geplante Cover-Bibliothek in Prisma; Stand ungeprüft |
 
 **Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
 
@@ -107,13 +109,14 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | E6 Schlaf | ✅ | `sleep.state_view`, `sleep.flow`; Abbildung Pre-Sleep bleibt BELEG |
 | E7 Anwesenheit | 🟡 | `presence.location`, `.arrival`, `.departure`, `.approaching` vorhanden; Etagentür-Regel fehlt |
 | E8 Medien | 🟡 | `media.lead_device`, `.tv_source`, Titelklassen je Gerät, `media.playback_facts` vorhanden. Für das Pause-Licht fehlt ein eindeutiges „pausiert“ (heute nur „spielt ja/nein“); stabiler Spielschlüssel offen (#274) |
-| E9 Anlass | 🟡 | `season.meteorological`, `day.context`, `day.holiday_at` vorhanden; Kalender-Anlässe für Paletten (z. B. Halloween, Geburtstag) fehlen |
+| E9 Anlass | 🟡 | `season.meteorological`, `day.context`, `day.holiday_at` vorhanden; Kalender-Anlässe für Ordner (z. B. Halloween, Geburtstag) fehlen |
 | E10 Raumtaster | ❌ | keine Vorlage für Tasterereignisse (kurz/lang, an/aus) |
 | E11 Simulation | 🟡 | `simulation.state` vorhanden, aber **„bei Eltern“ → inaktiv** (widerspricht O14 = C) und nur abends/spätabends; anpassen |
-| E12 Palette-Referenz | ❌ | Prisma#259 offen |
+| E12 Quellen-Referenz | ❌ | Prisma#259 offen |
 | E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
 | E14 Bildschirmbild | ❌ | Prisma#274 offen (BEDINGT) |
 | E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Haushalt fehlen als Prisma-Wahrheit |
+| E16 Cover | ❓ | nicht geprüft (Abgleich vom 14.12. kannte diesen Bedarf noch nicht) |
 | Flur-Bewegung | ❌ | keine eigene Vorlage für Bewegung (nur innerhalb der Anwesenheit); für Flurlicht, Nachtweg und Etagentür nötig |
 
 **Ergebnis:** 3 vorhanden, 7 teilweise, 7 fehlen. Nach G2 kommen diese Prisma-Ergänzungen **vor** dem Luma-Fachkern, gebündelt in einem Prisma-Auftrag.
@@ -130,7 +133,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Variantenstärke** beim Erzeugen der Nuancen einstellbar, Standard „ausgewogen“, „dezent“ als weitere Stufe; keine großen Farbsprünge als Standard (AKTE-B2).
 - Ändert sich eine Ausgangsfarbe, werden die automatisch abgeleiteten Nuancen im selben Geltungsbereich (global oder Profil) nachgezogen. **Von Hand korrigierte Nuancen bleiben erhalten**; neu erzeugen nur auf ausdrücklichen Wunsch mit Vorschau der betroffenen Werte. Diese Vorschau in der Farbpflege ist etwas anderes als die entfallene Paletten-Preview. Die genaue Rechenformel ist technisch offen.
 - Keine automatische Ähnlichkeitsprüfung, kein Mindestabstand; Sichtprüfung bei Abnahme, Pastell besonders.
-- Katalogfarben nicht regulär löschen, nur ersetzen; Nuancen deaktivieren statt löschen. Änderung wirkt auf alle verweisenden Paletten.
+- Katalogfarben nicht regulär löschen, nur ersetzen; Nuancen deaktivieren statt löschen. Änderung wirkt überall, wo die Farbe verwendet wird (Farbtest, Profilkorrektur, Farbsperren).
 - Farbwerte sind Referenzen, keine gemessene Lichtfarbe.
 
 ### 4.2 Geräteprofile und Korrektur (SOLL, AK F2.1/F2.2, AKTE-B3)
@@ -139,16 +142,19 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Farbsperre je Profil** optional: diese Farbe wird auf dem Profil nicht ausgespielt.
 - Zwei HA-Systeme (eigener Haushalt, Eltern): Profile und Korrekturen je Installation getrennt.
 
-### 4.3 Farbpaletten (SOLL, P36 A.1–A.4, Frage 7)
-- Name in der Oberfläche: **„Farbpalette“**.
-- **Standardpaletten = die vier Jahreszeiten**, mitgeliefert, editierbar, nicht löschbar. Anlass- und Spiele-Paletten optional und löschbar (mit Bestätigung und Verwenderliste).
-- Dynamik an der Palette: statisch/dynamisch, Wechselintervall (Start 300 s), Übergang (Start 60 s).
-- **Keine Mindestanzahl** an Farben; eine Farbe = statisch ohne Wechsel.
-- Eine Farbmenge je Palette; Unterschiede je Lampentyp nur über Profilkorrektur und Farbsperre.
-- **Smart Shuffle** (AKTE-B4): möglichst viele verschiedene Zielfarben gleichzeitig, keine feste Lampe-Farbe-Bindung. Nuancen sind eigene Zielfarben, keine Zwischenstufen. Nicht jede Farbfamilie muss vertreten sein, mehrere Nuancen derselben Familie sind erlaubt, keine erzwungene Reihenfolge.
-- **Paletten bestehen nur aus vorhandenen Katalogfarben.** Fehlt beim Entwerfen (auch per KI-Import) der ideale Ton, wird der nächstpassende vorhandene genommen. Ein Palettenentwurf ändert nie den Katalog; Katalogpflege bleibt ein eigener, bewusster Schritt.
-- Tags, Bilder, Kategorien: nur Beschriftung, keine Logik.
-- **Import/Export** behalten; Import atomar. Herunterladbare **Importvorlage** (Katalog mit Name, ID, Hex, XY, Hierarchie; Importstruktur; Palettenregeln), damit Benni Paletten per KI bauen lassen kann.
+### 4.3 Lichtquellen und Bildordner (SOLL, Benni 15.12., ersetzt die Farbpaletten)
+- **Ein Begriff statt Paletten:** Farbiges Licht holt seine Farben immer aus einem **Bild**. Dahinter steckt dieselbe Rechenkette wie bei Screen Harmony (§9): Bild rein, je Lampe ein Messbereich, Farbe raus.
+- **Arten von Lichtquellen:**
+  - **live**: Fernsehbild, PC-Bildschirm, eventuell Wand-Dashboard (§9, BEDINGT).
+  - **Bildordner**: nummerierte Einzelbilder (1, 2, 3 …), Diashow in fester Reihenfolge und in Schleife. Wechselintervall und Überblendung am Ordner einstellbar (Startwert 15 s, weich überblendet, nie hart). Ein Ordner mit **einem** Bild ist ein fester Look und ersetzt die frühere feste Palette.
+  - **Cover** des laufenden Mediums (E16): ein Einzelbild, z. B. das Spielcover von der PlayStation.
+- **Helligkeit kommt nie aus dem Bild**, sondern aus den Luma-Regeln (Tagesphase, Raum dunkel). Das Bild liefert nur die Farben (Benni 15.12.).
+- **Feste Lampenpositionen:** Jede Lampe liest immer denselben Bildbereich (z. B. Lampe 2 = links unten). So wandert ein Farbverlauf ruhig durch den Raum. Die Farben je Lampe dürfen beim Einlesen des Ordners vorab berechnet werden.
+- **Ordnerwahl:** je Anlass (Karneval, Halloween, Advent, Geburtstag …) und Jahreszeit. Mehrere Varianten je Jahreszeit sind erlaubt, z. B. ein anderer Herbstordner je Kalenderwoche. Gelten zwei Anlässe gleichzeitig, braucht es eine Vorrangregel (O26). Anlässe aus dem Kalender liefert Prisma (E9).
+- **Ordner anlegen:** typischerweise aus einem Video, aus dem jede Sekunde oder alle 10 s ein Bild entnommen wird. Abgespielt wird immer die Bildfolge, nie das Video. Die Schleifenlänge ist Anzahl Bilder × Intervall (z. B. 120 Bilder × 15 s = 30 min).
+- **Rückfallkette:** Fällt die gewählte Lichtquelle aus (live leer, schwarz oder farblos, Ordner fehlt oder ist fehlerhaft), gilt der Reihe nach: **Cover des laufenden Mediums** (Benni 15.12.) → **Anlass- bzw. Jahreszeit-Ordner** → **eingebautes Standardbild**, das Luma mitliefert. Läuft kein Medium, entfällt die Cover-Stufe. Jeder Rückfall ist in der Warum-Ansicht sichtbar.
+- Mitgeliefert werden je Jahreszeit ein Ordner und das Standardbild, editierbar, nicht löschbar. Eigene Ordner sind löschbar (mit Bestätigung und Verwenderliste).
+- Keine Bildhistorie, keine privaten Bilder im Repo oder Journal. Live-Bilder werden nie gespeichert (§9).
 
 ### 4.4 Kelvin (SOLL, P36 Frage 8, AKTE-B5)
 - Vier mitgelieferte Stufen **2700 / 4000 / 5000 / 6500 K**, weitere frei anlegbar.
@@ -161,7 +167,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 ## 5. Regeln (wann leuchtet was)
 
 ### 5.1 Lichtwunsch und Prioritätskette (SOLL, Bestand F56)
-- **Anlass × Tagesphase → Palette oder Kelvin-Definition + freigegebene Lichtgruppen + Helligkeit.**
+- **Anlass × Tagesphase → Lichtquelle oder Kelvin-Definition + freigegebene Lichtgruppen + Helligkeit.**
 - Erste passende Regel gewinnt. Bestandsreihenfolge Wohnzimmer (übernehmen, G7):
 
 | Prio | Regel |
@@ -172,13 +178,13 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
 | 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
-| 13 | Tagesphase mit Jahreszeit-Palette (Endpunkt) |
+| 13 | Tagesphase mit Anlass- bzw. Jahreszeit-Ordner (Endpunkt) |
 
 - **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Phasen, Unterphasen erben von ihrer Hauptphase.
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
 - Lampen ohne Gruppe bleiben unberührt (Annahme aus P36).
-- **RGB und Weißlicht sind unabhängig:** Eine Farbpalette schaltet nie von selbst eine weiße Deckenlampe (CCT) ein. Welche Gruppen leuchten, entscheidet allein die Freigabe (AKTE-B5/C).
+- **RGB und Weißlicht sind unabhängig:** Eine Lichtquelle schaltet nie von selbst eine weiße Deckenlampe (CCT) ein. Welche Gruppen leuchten, entscheidet allein die Freigabe (AKTE-B5/C).
 
 ### 5.2 Raum dunkel / Lux-Gate (SOLL, F56 08.12.)
 - Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
@@ -189,7 +195,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Wetterregel R10 entfällt.
 
 ### 5.3 Medien, Kino, Gaming (SOLL, F56 F2 + 08.12.)
-- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen: *Standard* (die normale Kette läuft weiter, am Ende die Jahreszeit-Palette), *Theater-Mode* (dunkel), eine *feste Palette* oder *Dynamisch* (Screen Harmony, §9; Benni 13.12., O9 = A). Ein Titel kann eine eigene Palette bekommen; neue Titel erben automatisch den Quellen-Standard.
+- **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen (Benni 15.12.): *Standard* (die normale Kette läuft weiter, am Ende der Anlass- bzw. Jahreszeit-Ordner), *Theater-Mode* (Wohnzimmer dunkel, Bias Light bleibt an), *Ordner X* (ein bestimmter Bildordner, z. B. für ein Spiel mit farblosem Bild) oder *Dynamisch* (Screen Harmony live, §9; O9 = A). Ein Titel kann eine eigene Wahl bekommen; neue Titel erben automatisch den Quellen-Standard. Prisma liefert dafür nur die Wahrheit (aktives Gerät, Titel bzw. Spiel), die Wahl je Titel ist Luma-Einstellung.
 - Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
 - Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
 - Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
@@ -198,7 +204,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
 - Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
 - **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Theater-Mode und wird die Wiedergabe pausiert, geht im Wohnzimmer gedimmtes Licht an (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
-- **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst eine Palette zugeordnet wird (z. B. Geburtstagslied). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
+- **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst ein Ordner zugeordnet wird (z. B. Geburtstagslied). Läuft nur Musik, gilt der Anlass- bzw. Jahreszeit-Ordner. Ob eine Party einen eigenen Party-Ordner bekommt oder das Cover nutzt, ist offen (O22). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
 - **Manuelle Ausnahme** (Lampe von Hand verändert, Prisma meldet „manuell“) endet **nur** durch Gegentaste im Raum, Sleep oder Anwesenheit „wirklich weg“. Dunkelwerden und stärkere Regeln beenden sie **nicht**. Bei Eltern zählt nicht als weg.
@@ -220,7 +226,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
 - **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
 - **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
-- **Waking:** alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen das normale Tagesphasenmodell (Jahreszeit-Palette, optional eigene Waking-Palette) mit sanftem Einschalten. Waking ignoriert Raum dunkel.
+- **Waking:** alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel.
 - **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
 - Der alte Wake-Up-Subentry (feste 6500 K, max. 30 s) wird abgelöst.
 
@@ -231,6 +237,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Zwei verschiedene Unklarheiten, getrennt behandelt (P4-64, Korrektur aus CG Delta 3):
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
+- **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder.
 - Benni will, dass sie läuft; warum sie im Bestand nie lief: BELEG.
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
@@ -247,13 +254,13 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 |---|---|---|
 | Sanftes Einschalten (unterscheidet „war aus“ von „war schon an“) | Regelteil | Beispiel 15–30 s |
 | Ausschalten (alle Aus-Fälle inkl. Sleep-Hard-Off) | Regelteil | eine globale Ausschaltzeit, 0 = sofort |
-| Wechsel des Lichtwunsches auf brennenden Lampen (Palette oder Helligkeit, z. B. Phasenwechsel) | Gestaltungsteil | eine globale Wechselzeit, Startidee 10–15 s, nie hart |
-| Farbwechsel innerhalb einer Palette | Gestaltungsteil | Intervall/Übergang an der Palette |
+| Wechsel des Lichtwunsches auf brennenden Lampen (Lichtquelle oder Helligkeit, z. B. Phasenwechsel) | Gestaltungsteil | eine globale Wechselzeit, Startidee 10–15 s, nie hart |
+| Bildwechsel innerhalb eines Ordners | Gestaltungsteil | Intervall/Überblendung am Ordner (Startwert 15 s) |
 | Wecklicht-Verlauf | Gestaltungsteil | an der Kelvin-Definition |
 
 - Alle Zeiten werden in Luma eingestellt (globale Einstellungen bzw. Gruppenansicht).
 - **Retry:** Kommt eine Aktion nicht an, versucht Luma es erneut (editierbar), nie gegen manuelle Bedienung. Ein unbekannter Ausgang ist kein bestätigter Fehler (KA K5).
-- **Fehlende Palette:** Die Regel trifft nicht zu, die nächste entscheidet, am Ende die Jahreszeit. Sichtbar in der Diagnose.
+- **Fehlende oder gestörte Lichtquelle:** Es greift die Rückfallkette aus §4.3 (Cover → Anlass-/Jahreszeit-Ordner → Standardbild). Sichtbar in der Diagnose.
 - **Neustart (K7):** Kaleido startet mit leerer Sollliste. Luma wertet mit gespeichertem Zustand (inkl. manueller Ausnahmen und Fristen), aktuellen Prisma-Eingängen und aktueller Uhrzeit neu aus und sendet nur, was laut aktuellem Ist und Hoheit wirklich nötig ist. Verpasste Aktionen werden nicht nachgeholt. Das ersetzt die ältere Formulierung „beim Start einmal den Sollzustand setzen“ (KALEIDO-SEND, 07.12.), Widerspruch aus CG Delta 3 aufgelöst. Prisma weg: nichts Neues bis zum vollständigen Snapshot.
 - **Störungen (K4/K5/K7):** Eine fehlerhafte, unvollständige oder verspätete Auswertung widerruft keinen gültigen Sollzustand. Ist das Plugin gestört, wird nichts Neues gesendet und Bestehendes bleibt stehen; nach der Rückkehr neu auswerten. Bei HA-Ausfall wird die Warteschlange verworfen. „Ausgang unbekannt“ führt nicht zu blindem Wiederholen; neu entschieden wird anhand von Rückmeldung und aktuellem Ist.
 - Rampen könnten später ein gemeinsamer Kaleido-Baustein werden, erst wenn ein zweites Plugin sie braucht.
@@ -264,7 +271,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ### 7.1 Einrichtungsmodus (SOLL, P36 Frage 6, KA K19)
 - Bis zum Abschluss ist **keine Regel-Logik aktiv** und Luma sendet **nichts von selbst**. Erlaubt sind nur Aktionen, die Benni in der Einrichtung ausdrücklich auslöst (geführter Farbtest, Einmessen), über den normalen Sendeweg mit Hoheitsprüfung. So ist K19 Kriterium 2 („nichts gesendet“) zu lesen; sonst wären Farbtest und Einmessen in der Einrichtung unmöglich (Widerspruch aus CG Delta 4 aufgelöst).
-- Umfang: Geräteprofile anlegen, Lampen zuordnen, Farbkatalog je Profil geführt durchtesten, Standardpaletten sind mitgeliefert. Eigene Paletten danach.
+- Umfang: Geräteprofile anlegen, Lampen zuordnen, Farbkatalog je Profil geführt durchtesten, Jahreszeit-Ordner und Standardbild sind mitgeliefert. Eigene Ordner danach.
 - **Lampenbeitrag einmessen** (nachts, Lampen bzw. Gruppen nacheinander, auf mehreren Helligkeitsstufen); das Ergebnis nutzt Prisma, um den Tageslichtanteil zu berechnen (§5.2). Neu einmessen per Knopf, z. B. nach Umsetzen eines Sensors oder Lampentausch.
 - Quellen-Standards (§5.3) werden hier gesetzt.
 - Hinweis, wenn die alte Light Policy noch aktiv ist (vom Plugin-Manifest deklariert).
@@ -273,7 +280,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Farben auf echten Lampen prüfen; die Automatik lässt getestete Lampen in Ruhe.
 - Ende per Taste oder **automatisch nach 60 min ohne Änderung** (Frage 6 vom 08.12. ersetzt die Opus-Zahl 10 min vom selben Tag).
 - Nach Testende neu auswerten, nichts wiederherstellen.
-- Getestet werden nur gespeicherte Paletten (keine Preview von Entwürfen).
+- Getestet werden nur gespeicherte Ordner (keine Preview von Entwürfen).
 
 ### 7.3 Simulation (SOLL, KA K10)
 - Eingänge und optional Uhrzeit überschreiben, echte Lampen reagieren. Szenario-Knopf „Raum dunkel erzwingen“ deklariert Luma selbst.
@@ -297,11 +304,12 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ## 9. Screen Harmony – bedingte Erweiterung (BEDINGT, SH)
 
-Atmosphäre des Bildschirms als Palette, kein Ambilight. Volle Details und offene Punkte in [#57](https://github.com/levtos/benni_light_policy/issues/57).
+Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. **Seit 15.12. ist die Rechenkette von Screen Harmony der Kern aller Farben (§4.3).** BEDINGT bleibt nur das **Live-Abgreifen** (Fernseher, PC, Dashboard). Bildordner und Cover brauchen keine Bildschirmaufnahme und gehören zum Grundumfang. Volle Details und offene Punkte in [#57](https://github.com/levtos/benni_light_policy/issues/57).
 
 **SOLL:**
 - Ein Einzelbild je Intervall vom LG C4. **Vorschlagswerte**, erst durch die technische Abnahme zu bestätigen: 30 s Intervall, 5 s Übergang, 60 s als mögliche Rückfalloption (kein beschlossener 30-s-Betrieb, kein Pflicht-Rückfall).
-- Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte.
+- Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe heute: nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte. Ob Bildfarben stattdessen direkt (nur an den Farbraum der Lampe angepasst) gesendet werden, damit Übergänge stufenlos sind, ist offen (O23).
+- **PC als Live-Quelle** (Benni 15.12.): technisch belegt, z. B. Bildschirm-Abgriff unter Windows 10/11 per DirectX (HyperHDR). Übertragen werden nur Farben, kein Bild wird gespeichert.
 - Räumliche Verteilung auf frei positionierte Leuchten (Referenzraum mit fünf Leuchten).
 - Bildrand **je Spiel** ausblendbar (je Seite, gespeichert als Anteil); Standard bei unbekanntem Spiel.
 - Medienübergreifend gedacht (auch Filme/Serien). Eingeschaltet wird es über die vierte Wahl **„Dynamisch“** je Quelle oder Titel, mit Vererbung wie in §5.3 (Benni 13.12.).
@@ -313,7 +321,7 @@ Atmosphäre des Bildschirms als Palette, kein Ambilight. Volle Details und offen
 - Bestehende Gates, Prioritäten, manuelle Ausnahmen bleiben unverändert.
 - Keine neue Hardware, keine Bildhistorie, keine privaten Bilder in Repo/Journal.
 
-**Stand:** Einzelbilder belegt (Apple-TV-Oberfläche, Netflix, Disney+, PS5). 30-s-Dauerbetrieb, HDR, Prisma-Vertrag (#274), Kaleido-SDK-Erweiterung (Bildbedarf + Evidenzeingang) und stabiler Spielschlüssel fehlen. **Erst nach diesen Gates bauen**; das übrige Luma hängt nicht daran.
+**Stand:** Einzelbilder belegt (Apple-TV-Oberfläche, Netflix, Disney+, PS5). 30-s-Dauerbetrieb, HDR, Prisma-Vertrag (#274), Kaleido-SDK-Erweiterung (Bildbedarf + Evidenzeingang) und stabiler Spielschlüssel fehlen. **Das Live-Abgreifen erst nach diesen Gates bauen**; Bildordner, Cover und das übrige Luma hängen nicht daran.
 
 ---
 
@@ -332,7 +340,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 - Steckdosen und Bias Light (Pluggy), RGB-Ring (Benachrichtigungen), Rollos (Blinzel/Umbra).
 - Wahrheiten berechnen (das macht Prisma), eigene Gerätezuordnung, eigene Ist-Ermittlung.
 - Shadow-Betrieb, HDMI-Grabber, Bildhelligkeit als Sollhelligkeit.
-- Räumlicher Shuffle für normale Paletten, Klon-Funktion für Nuancen: Backlog.
+- Klon-Funktion für Nuancen: Backlog. (Räumlicher Shuffle für Paletten entfällt mit den Paletten.)
 
 ---
 
@@ -342,7 +350,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 |---|---|---|
 | O1 | ~~Raumtaster × Sleep-Beginn~~ **entschieden 13.12.: B** (Schlafbeginn schaltet aus; „an“ während Sleep = Nachtlicht mit Timer, §5.4) | erledigt |
 | O12 | Idee Benni 13.12.: Bewegung im Flur (Weg zum Bad) könnte den Nachtlicht-Timer verlängern. Nicht beschlossen; erst prüfen, ob der Timer allein reicht. | Idee, später |
-| O2 | Titel/Phase/beides für Gaming-Zuordnung ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) | vertagt |
+| O2 | ~~Titel/Phase/beides für Gaming-Zuordnung~~ ([LP#49](https://github.com/levtos/benni_light_policy/issues/49)) **erledigt 15.12.:** Die Quelle hat einen Standard, ein Titel überschreibt ihn (§5.3); die Tagesphase bestimmt ohnehin die Helligkeit. | erledigt |
 | O3 | ~~Musik-Regel~~ **entschieden 13.12.: B** (HomePods als normale Quelle, §5.3) | erledigt |
 | O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
 | O5 | ~~Prisma-Bedarfsliste prüfen~~ **erledigt 14.12.** (§3.1); offen bleibt der Abgleich mit den live eingerichteten Verträgen | teilweise |
@@ -351,7 +359,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
 | O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Dynamisch“ je Quelle/Titel (§5.3, §9) | erledigt |
 | O14 | ~~Bei Eltern~~ **entschieden 13.12.: C** (Anwesenheitssimulation auch bei Eltern, §5.6) | erledigt |
-| O17 | **Idee Benni 13.12.: „Fernsehabend“ in der Simulation.** Die Screen-Harmony-Kette spielt statt des Live-Bilds eine Bildfolge aus einem Archiv ab (eigene Bilder/Wallpaper oder aufgenommene Farbfolgen), z. B. alle 5–20 s, in Schleife, bis jemand heimkommt. Variante: Bias Light (Govee) als Fernsehflackern, nur mit sicherem Rückweg in den Video-Modus (eigene Integration/Fork prüfen). RGB-Ring ist heute exklusiv für Benachrichtigungen (AKTE-C, K1) und dürfte nur mit Regeländerung mitmachen. | Idee, später |
+| O17 | ~~„Fernsehabend“ in der Simulation~~ **aufgegangen 15.12.** im Ordner-Konzept (§4.3) und im Nachspielen echter Abende (§5.6) | erledigt |
 | O15 | ~~Besuch + Sleep~~ **entfällt 13.12.** (offener Loft, Wohn- und Schlafbereich in einem Raum; unrealistischer Randfall, keine Sonderregel) | erledigt |
 | O16 | ~~Schlafzimmer~~ **geklärt 13.12.:** Die Wohnung ist ein offener Loft. Der Schlafbereich ist eine Lichtgruppe wie die anderen im Wohnbereich; die Regelkette gilt für alle freigegebenen Gruppen, welche Gruppe je Tagesphase leuchtet, ist Einstellung (§5.1). Eigener Raumtaster bleibt. | erledigt |
 | O18 | Ist die Winter-Rückfallschwelle außen (250/400 lx) zu streng? Der Referenzfall S21 (255 lx) war schon zu dunkel. Betrifft nur den Rückfall ohne gültigen Raumwert | Standardwert, bei Abnahme justieren |
@@ -361,6 +369,12 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
 | O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
+| O22 | **Party (Benni 15.12.):** eigener Party-Ordner oder Cover des laufenden Titels? Benni neigt zum Ordner, weil ein einzelnes Cover wenig hergibt. | Benni |
+| O23 | **Katalog-Rundung:** Bildfarben auf Katalogfarben runden (heutige Regel, §9) oder direkt senden und nur an den Farbraum der Lampe anpassen (stufenlose Übergänge)? Größe des Grundfarbenkatalogs je Hersteller (Benni: evtl. 128/256). | technisch, per Test |
+| O24 | **Idee Claude 15.12.: Helligkeit stufenlos ergänzen** statt An/Aus-Schwellen (40/90 lx): Die Tagesphase gibt eine Ziel-Helligkeit vor, die Lampen füllen nur auf, was das Tageslicht nicht schafft. Hängt an O19/O20. | Idee, Erläuterung an Benni |
+| O25 | **Idee Claude 15.12.: Kelvin als Kurve** mit 3–4 Stützwerten statt zwölf Stufen, gleitend über den Tag. Für Benni nicht kritisch. | Idee, später |
+| O26 | Vorrang, wenn zwei Anlässe gleichzeitig gelten (z. B. 3. Advent und Geburtstag) | Benni, klein |
+| O27 | Name für den dynamischen Modus: „Dynamisch“ (gilt) oder „Immersiv“ (Vorschlag Claude) | Benni, optional |
 
 ---
 
@@ -388,7 +402,7 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S4 | Rüber zu den Eltern, draußen dunkel | Anwesenheitssimulation läuft; bei Rückkehr ins WLAN sofort normales Licht | ✓ |
 | S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ (Simulation lief im Bestand nie: BELEG) |
 | S6 | Ankommen während die Simulation läuft | Simulation endet sofort, normale Auswertung (R12) | ✓ |
-| S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über Jahreszeit-Palette; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
+| S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über den Sonnenaufgang-Ordner; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
 | S8 | Nachts zur Toilette | Bettschalter „an“ → Nachtweg-Lampen gedimmt; Flurbewegung → Flur-Nachtlicht, Nachtweg-Lampen nach 20 s aus; Rückweg: Flurbewegung → Nachtweg-Lampen 60 s an, dann Nachtweg beendet | ✓ |
 | S8b | Film pausiert für den Gang in die Küche | Pause-Licht 20 % nach 5 s; weiter → wieder dunkel | ✓ |
 | S8c | Mittags, Verbindungstür angelehnt, Flur dunkel | Flurbewegung + Flur < 100 lx → Flurlicht an, egal wie hell draußen | ✓ |
@@ -402,6 +416,9 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S16 | Prisma kurz weg | nichts Neues senden, Lampen bleiben, nach vollständigem Snapshot neu auswerten | ✓ |
 | S17 | Abends im Schlafbereich | Schlafbereich ist eine Lichtgruppe im offenen Loft; leuchtet, wenn sie für die Tagesphase freigegeben ist; Raumtaster wirkt wie überall | ✓ |
 | S18 | Kochen in der Küche | Taster „an“ → Weißton und Helligkeit der Tagesphase | ✓ |
-| S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Palette, Theater-Mode oder Dynamisch | ✓ |
+| S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Standard, Theater-Mode, Ordner X oder Dynamisch | ✓ |
 | S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Dynamisch mit Standard-Bildrand | ✓ |
 | S21 | **Live-Referenz 14.12.2026** (trüber Winternachmittag): Raum 20 lx gültig, außen 255 lx („bright“), zuhause, wach, keine Ausnahme | Raum dunkel (<40 lx) → Licht der Tagesphase an. Die Außenhelligkeit allein darf bei gültigem Raumwert nie sperren. Die alte Light Policy hat hier fälschlich gesperrt (Rückfall-Außenschwelle). Regressionstest; dazu Gegenfall: Raumwert fehlt/ungültig → Außen-Rückfall greift | ✓ |
+| S22 | Abends Netflix auf „Dynamisch“, das Live-Bild kommt schwarz oder farblos an (Vermutung: Kopierschutz) | Rückfall auf das Cover des laufenden Titels, sonst Jahreszeit-Ordner; sichtbar in der Warum-Ansicht | ✓ (Ob das Live-Bild bei Netflix schwarz ist, ist ungeprüft) |
+| S23 | Herbstabend, nur Musik läuft, kein Fernseher | Herbst-Ordner als Diashow (z. B. 15 s je Bild, weich überblendet), Helligkeit aus der Tagesphase | ✓ |
+| S24 | Herbst-Ordner ist beschädigt oder gelöscht | Cover des laufenden Mediums, sonst eingebautes Standardbild; die Wohnung bleibt nicht dunkel | ✓ |
