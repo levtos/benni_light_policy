@@ -255,6 +255,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Zwei verschiedene Unklarheiten, getrennt behandelt (P4-64, Korrektur aus CG Delta 3):
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
+- **Nur abends (Benni 15.12.):** Die Simulation läuft ab Dunkelheit bis zur Schlafenszeit des nachgespielten Abends, nie morgens. Morgens schläft Benni oder ist weg, und dann ist es meist hell; ein Licht am Morgen ergibt kein glaubwürdiges Bild.
 - **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder.
 - Laut HA-Historie lief die Simulation im Bestand durchaus (Modus `presence_sim`, 28 Zeiträume in den 4 Wochen bis 15.12.). Die frühere Annahme „lief nie“ war falsch.
 
