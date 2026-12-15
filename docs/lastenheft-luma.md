@@ -191,8 +191,9 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 2a | Nachtweg (Raumtaster „an“ während Sleep, §5.4) |
 | 2b | Waking (bis 255, **auch bei hellem Raum**: Das Licht soll wecken; Benni 15.12.) |
 | 2c | Raumtaster „an“ und Arbeitslicht: ein bewusster Tastendruck schlägt die Automatik, auch Theater-Mode und „Raum nicht dunkel“ |
+| 2d | Anruf aktiv: Wohnbereich heller, solange der Anruf läuft (Benni 15.12.) |
 | 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
-| 4–5 | Private Time, Homeoffice (beide bleiben, Benni 15.12.; Haushalt ist im Arbeitslicht aufgegangen, Prio 2c) |
+| 4–5 | Private Time (auch bei „Date aktiv“, gleiches Licht, Benni 15.12.), Homeoffice (beide bleiben, Benni 15.12.; Haushalt ist im Arbeitslicht aufgegangen, Prio 2c) |
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
 | 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
@@ -200,6 +201,11 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 - **Homeoffice bleibt** (Benni 15.12.), auch wenn es gerade selten greift. Ein späteres Neubauen wäre teurer als eine ruhende Regel. Prisma-Wahrheit wie im Bestand (Homeoffice-Signal, zuhause, Werktag); Licht wie im Bestand: Deckenlicht kühlweiß (Bestand 5000 K).
 - **Arbeitslicht (= früher „Haushalt“, Benni 15.12.):** ein Modus für Arbeit und Haushalt. Auslöser: Raumtaster „an“ lang **oder** Knopf (Wandtablet, iPhone, Dashboard); Prisma macht daraus eine Wahrheit „Arbeitslicht aktiv“. Licht: **Deckenlampe hell plus das Licht der Tagesphase**, unabhängig von Theater-Mode, Medien und Raum dunkel (Prio 2c). **Keine Höchstdauer:** endet per „aus“ bzw. Knopf, beim Schlafbeginn oder bei „wirklich weg“. Heute gibt es keinen Knopf; Benni deaktiviert stattdessen die ganze Light Policy.
+- **Anruf (Benni 15.12.):** Solange Prisma „Anruf aktiv“ meldet und der Raum dunkel ist, macht Luma den Wohnbereich heller: Licht der Tagesphase plus Deckenlampe, wie beim Arbeitslicht. Nicht während Sleep. Nach dem Anruf geht es mit der normalen Kette weiter (sanfter Übergang).
+- **Date (Benni 15.12.):** „Date aktiv“ wird wie Private Time behandelt (Prio 4, gleiches Licht), kein eigener Modus.
+- **Besuch (Benni 15.12.):** „Besuch da“ ändert an der Kette nichts; Besuch ist für Luma nur eine Info.
+- **Knopf „Screen Harmony statt Theater-Mode“ (Benni 15.12.):** Ein Knopf (Wandtablet, iPhone, Dashboard) ersetzt für die laufende Wiedergabe den Theater-Mode durch Immersiv (Farben vom Bildschirm, Helligkeit aus der Tagesphase). Gilt immer, nicht nur bei Besuch. Endet, wenn die Wiedergabe endet bzw. das führende Gerät wechselt, oder per Knopf.
+- **„leise“** (Prisma: Etagentür offen, Lied stummgeschaltet) betrifft nur die Lautstärke; Luma liest es nicht.
 - **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Detailphasen, ab Werk erben die Detailphasen von ihrer Hauptphase (3–4–4–1, §5.0).
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
@@ -261,7 +267,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
 - **Nur abends (Benni 15.12.):** Die Simulation läuft ab Dunkelheit bis zur Schlafenszeit des nachgespielten Abends, nie morgens. Morgens schläft Benni oder ist weg, und dann ist es meist hell; ein Licht am Morgen ergibt kein glaubwürdiges Bild.
-- **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder. Entscheidungen Benni 15.12. (Teufelsadvokat 8): **Alle** aufgezeichneten Abende können drankommen. Der Ablauf wird am **Beginn der Dunkelheit** ausgerichtet, nicht an der alten Uhrzeit. Abschnitte im Theater-Mode werden mit dem **normalen Licht der Tagesphase** gefüllt (keine Sonderregel, kein eigener Ordner). Aus der Aufzeichnung kommt nur, welche Lampe wann an oder aus ist; die **Helligkeit kommt wie immer aus der Tagesphase**, die Farben aus dem Ordner der Tagesphase.
+- **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder. Entscheidungen Benni 15.12. (Teufelsadvokat 8): **Alle** aufgezeichneten Abende können drankommen. Der Ablauf wird am **Beginn der Dunkelheit** ausgerichtet, nicht an der alten Uhrzeit. Abschnitte im Theater-Mode werden mit dem **normalen Licht der Tagesphase** gefüllt (keine Sonderregel, kein eigener Ordner). Aus der Aufzeichnung kommt nur, welche Lampe wann an oder aus ist; die **Helligkeit kommt wie immer aus der Tagesphase**, die Farben aus dem Ordner der Tagesphase.
 - Laut HA-Historie lief die Simulation im Bestand durchaus (Modus `presence_sim`, 28 Zeiträume in den 4 Wochen bis 15.12.). Die frühere Annahme „lief nie“ war falsch.
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
