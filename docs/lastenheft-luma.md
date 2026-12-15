@@ -183,11 +183,14 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ### 5.1 Lichtwunsch und Prioritätskette (SOLL, Bestand F56)
 - **Anlass × Tagesphase → Lichtquelle oder Kelvin-Definition + freigegebene Lichtgruppen + Helligkeit.**
-- Erste passende Regel gewinnt. Bestandsreihenfolge Wohnzimmer (übernehmen, G7):
+- Erste passende Regel gewinnt. Bestandsreihenfolge Wohnzimmer (übernehmen, G7), ergänzt um die Sonderregeln 2a–2c (Benni 15.12.):
 
 | Prio | Regel |
 |---|---|
-| 2 | Sleep → aus (Hard-Off) |
+| 2 | Sleep → aus (Hard-Off, **einmal beim Schlafbeginn**; was danach von Hand eingeschaltet wird, ist eine manuelle Ausnahme) |
+| 2a | Nachtweg (Raumtaster „an“ während Sleep, §5.4) |
+| 2b | Waking (bis 255, **auch bei hellem Raum**: Das Licht soll wecken; Benni 15.12.) |
+| 2c | Raumtaster „an“ und Arbeitslicht: ein bewusster Tastendruck schlägt die Automatik, auch Theater-Mode und „Raum nicht dunkel“ |
 | 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
 | 4–6 | Private Time, Homeoffice, Haushalt (alle drei bleiben, Benni 15.12.) |
 | 7 | Anwesenheitssimulation |
@@ -238,13 +241,14 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
     - **Rückweg:** Die nächste Bewegung im Flur (Rückkehr aus dem Bad) schaltet die Nachtweg-Lampen wieder an, für die Rückweg-Zeit (Standard 60 s, bei Bedarf 90 s), danach sanft aus. **Damit ist der Nachtweg beendet**; es brennt nichts nach, damit Benni schnell wieder einschläft (Benni 14.12., Loft, Weg ca. 3 m).
     - **Früheres Ende:** „aus“ beendet den Nachtweg sofort. Kommt nach „an“ gar keine Flurbewegung, gehen die Lampen nach dem Nachtlicht-Timer aus (Standard 3 min). Kommt nach dem Hinweg keine Rückweg-Bewegung, endet der Nachtweg still nach einer Höchstdauer (Standard 30 min), ohne dass dabei Licht brennt.
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
-  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Theater-Mode zurück, kein Auto-Ende.
+  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Theater-Mode zurück. Benni 15.12.: Arbeitslicht und Haushaltslicht sind derselbe Modus (Zusammenführung mit dem Haushalt-Knopf in §5.1 offen, O29).
+  - **Ende der Überstimmung und des Arbeitslichts:** „aus“, Schlafbeginn und **„wirklich weg“** (Benni 15.12.), wie bei der manuellen Ausnahme. So brennt nach dem Gehen nichts weiter.
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
 
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
-- **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
+- **Sleep:** Hard-Off für steuerbares Licht **beim Schlafbeginn**, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Es wird nicht die ganze Nacht durchgesetzt: Was Benni danach von Hand einschaltet, bleibt als manuelle Ausnahme an (Benni 15.12.). Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
 - **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
-- **Waking:** hebt die tagesphasenabhängige Helligkeitsgrenze auf; erlaubt bis 255, das ist eine **Freigabe, kein Zwang** (M9.2-Freigabe 15.12.). Alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel.
+- **Waking:** hebt die tagesphasenabhängige Helligkeitsgrenze auf; erlaubt bis 255, das ist eine **Freigabe, kein Zwang** (M9.2-Freigabe 15.12.). Alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel, auch an einem hellen Sommermorgen (Prio 2b, Benni 15.12.).
 - **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
 - Der alte Wake-Up-Subentry (feste 6500 K, max. 30 s) wird abgelöst.
 
@@ -395,6 +399,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O26 | ~~Vorrang zweier Anlässe~~ **entschieden 15.12.:** einstellbare und erweiterbare Rangliste in den Luma-Einstellungen; ab Werk einzelne Tage > besondere Zeiträume > Jahreszeiten (§4.3) | erledigt |
 | O27 | ~~Name des dynamischen Modus~~ **entschieden 15.12.: „Immersiv“** (früher „Dynamisch“), weil sich seit dem Ordner-Konzept auch die Diashow bewegt | erledigt |
 | O28 | Kelvin- und Helligkeits-Standardwerte unter der Gruppierung 3–4–4–1 prüfen (Frühmorgen erbt Morgen, frühe Nacht erbt Abend, §4.4) | Abnahme, Standardwert |
+| O29 | Arbeitslicht = Haushaltslicht (Benni 15.12.): ein Modus, auszulösen per Raumtaster „an“ lang **und** per Knopf (Wandtablet, iPhone, Dashboard). Offen: einheitlicher Name, Lichtbild (Deckenlampe hell und/oder Licht der Tagesphase), Höchstdauer ja/nein | Benni |
 
 ---
 
