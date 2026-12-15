@@ -51,7 +51,7 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 
 | Begriff | Bedeutung |
 |---|---|
-| **Farbkatalog** | Zentrale Liste von Grundfarben je Hersteller bzw. Geräteprofil (Katalogfarben + Unterfarben). Grundlage für Farbtest, Profilkorrektur und Farbsperren. Ob Bildfarben auf ihn gerundet werden, ist offen (O23). |
+| **Farbkatalog** | Zentrale Liste von Grundfarben je Hersteller bzw. Geräteprofil (Katalogfarben + Unterfarben). Grundlage für Farbtest, Profilkorrektur und Farbsperren. Bildfarben werden **nicht** auf ihn gerundet, sondern direkt gesendet (O23, §9). |
 | **Geräteprofil** | Frei angelegter Lampentyp (z. B. „Hue Leiste“). Hält nur Abweichungen vom Katalog. |
 | **Lichtquelle** | Woher das farbige Licht seine Farben nimmt (Benni 15.12.): **live** (Fernseher, PC, eventuell Wand-Dashboard), **Bildordner** oder **Cover** des laufenden Mediums. Das Bild liefert nur Farben, die Helligkeit kommt aus den Luma-Regeln. |
 | **Bildordner** | Nummerierte Einzelbilder (1, 2, 3 …), die als Diashow in Schleife laufen (z. B. alle 15 s ein Bild, weich überblendet), je Anlass oder Jahreszeit, gern mehrere Varianten. Ein Ordner mit **einem** Bild ist ein fester Look. **Ersetzt die Farbpaletten vollständig** (Benni 15.12.). |
@@ -59,7 +59,7 @@ Leseschlüssel: **SOLL** beschlossen · **OFFEN** braucht Entscheidung · **BELE
 | **Lichtgruppe** | Benannte Lampenmenge. **Prisma-Wahrheit** (Mitglieder, an/aus, erreichbar). |
 | **Anlass** | Jahreszeit oder Kalenderereignis (früher „Theme“). |
 | **Lichtwunsch** | Luma-Ergebnis je Auswertung: je freigegebener Lichtgruppe Lichtquelle (RGB) oder Kelvin-Definition (CCT) + Helligkeit; „aus“ für nicht mehr freigegebene Gruppen. Vollständiger Sollzustand, zur Laufzeit gebildet. |
-| **Theater-Mode** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel; Bias Light bleibt an, schaltet Pluggy). Ein Modus für Film **und** Spiel, kein eigener Gaming-Modus (Benni 15.12.; früher „Movie Time“). |
+| **Theater-Mode** | Lichtwunsch **ohne** freigegebene Gruppen (Wohnzimmer dunkel). Ein Modus für Film **und** Spiel, kein eigener Gaming-Modus (Benni 15.12.; früher „Movie Time“). Das Bias Light gehört nicht zu Luma: Pluggy schaltet es, solange der Fernseher läuft (R13, Benni 15.12.). |
 | **Arbeitslicht** | Taste „an“ lang: Deckenlampe hell, hält Theater-Mode zurück, bis bewusst aus. |
 | **Einrichtungsmodus** | Ersteinrichtung; bis zum Abschluss ist keine Logik aktiv. |
 | **Testmodus / Farbtest** | Farben auf echten Lampen prüfen; Automatik lässt getestete Lampen in Ruhe. |
@@ -83,14 +83,14 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
 | E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
 | E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG. **Regel Benni 14.12.:** schnelles „Wohnung verlassen“ über den Etagentür-Kontakt: Bewegung in der Wohnung erkannt → Etagentür auf **und zu** → Bewegungsmelder (hängt über der Etagentür) erkennt 2 min keine Bewegung → verlassen. Bewegung nach der Tür = gekommen/geblieben. Nur angelehnte Tür (z. B. Müll rausbringen) löst nichts aus, weil kein „zu“. Licht dann mit 30 s Nachleuchten aus. Ist eine Anwesenheits-Wahrheit in Prisma; Luma reagiert nur auf „away“ |
-| E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
+| E8 | Medien: führendes Gerät, Wiedergabezustand (spielt/pausiert/gestoppt), **Sitzungskennung** und **stabiler Titelschlüssel je Quelle** (opak, für alle Quellen, nicht nur Spiele), Titelklasse | Kino, Gaming, Screen Harmony, Merken | Titelklassen vorhanden; führendes Gerät fehlerhaft (Prisma#285); Titelschlüssel und Sitzung offen (Prisma#274/#285) |
 | E9 | Anlässe als Prisma-Wahrheit (Benni 15.12.): Jahreszeit; feste Tage (z. B. Geburtstag 21.10., Silvester) und wandernde Feste, **von Prisma selbst berechnet** (Ostern, Advent 1–4, Weihnachten; Karneval am 11.11., an Weiberfastnacht und an Rosenmontag); dazu ein **Partytag-Knopf** für Spontanes. Mehrere Anlässe dürfen gleichzeitig gelten; den Vorrang fürs Licht entscheidet Luma (§4.3). | Ordnerwahl | Prisma kennt heute nur die Jahreszeit; Feiertags-ICS enthält nur gesetzliche Feiertage. Ein berechnetes Kalender-Thema wurde im Live-System nicht gefunden (15.12.) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
 | E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen; lief im Bestand laut HA-Historie durchaus (Modus `presence_sim`, 28 Zeiträume in 4 Wochen bis 15.12.) |
-| E12 | Referenz Lichtquelle/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
-| E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
+| E12 | Referenz Lichtquelle/Kelvin-Definition (nur Referenz, keine Luma-Auswahl oder Regellogik in Prisma) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
+| E13 | Wirkungsbeleg einer automatischen Aktion (eigenes Gate, nicht gleich HA-Quittung) | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
 | E14 | Bildschirm-Aufnahme (Screen Harmony, Pflicht für Luma) und stabiler Titel-/Spielschlüssel | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
-| E15 | Aktivität (Private Time, Homeoffice, Arbeitslicht, Freizeit/Leerlauf, Gaming) | Prio 2c, 4–5 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
+| E15 | Aktivität (Private Time, Date `media.date_time`, Homeoffice, Arbeitslicht, Freizeit/Leerlauf, Gaming) und Anruf `communication.call.active` | Prio 2c, 2d, 4–5 und 8 | Private Time, Date, Anruf live vorhanden; Homeoffice/Arbeitslicht Prisma#283. Besuch und „leise“ nutzt Luma nicht. |
 | E16 | Cover des laufenden Mediums (TV, PC, PlayStation, Musik) | Rückfall-Lichtquelle (§4.3) | geplante Cover-Bibliothek in Prisma; Stand ungeprüft |
 
 **Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
@@ -121,7 +121,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 **Ergebnis:** 3 vorhanden, 7 teilweise, 7 fehlen. Nach G2 kommen diese Prisma-Ergänzungen **vor** dem Luma-Fachkern, gebündelt in einem Prisma-Auftrag.
 
-**Gibt Luma zurück:** „Lichtbedarf“ mit Begründung als reine Anzeige (Kaleido, optional über Traber ins Dashboard), keine Eingabe für andere Plugins. Einmessergebnis des Lampenbeitrags als Parameter für E2 (§7).
+**Gibt Luma zurück:** „Lichtbedarf“ mit Begründung als reine Anzeige (Kaleido, optional über Traber ins Dashboard), keine Eingabe für andere Plugins. Einmessergebnis des Lampenbeitrags als Parameter für E2 (§7): Luma berechnet und zeigt den Datensatz, Benni übernimmt ihn über Prismas eigene Verwaltung (kein Schreibweg vom Plugin nach Prisma, R10).
 
 ---
 
@@ -153,7 +153,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Party (Benni 15.12., O22):** ein Anlass mit eigenem Party-Ordner. Benni setzt ihn **von Hand** („heute ist Partytag“) oder legt ihn auf **bestimmte Tage** (z. B. Geburtstag 21.10., Silvester). Von Hand gesetzt gilt er bis Ende des Betriebstags oder bis Benni ihn ausschaltet (Startwert).
 - **Ordnerwahl:** je Anlass (Karneval, Halloween, Advent, Geburtstag …) und Jahreszeit. Mehrere Varianten je Jahreszeit sind erlaubt, z. B. ein anderer Herbstordner je Kalenderwoche. **Vorrang (Benni 15.12., O26):** Luma hat in den Einstellungen eine **Rangliste der Anlässe**, die Benni ändern und ergänzen kann. Ab Werk: einzelne Tage (Party, Geburtstag, Silvester …) vor besonderen Zeiträumen (Karneval, Advent …) vor den vier Jahreszeiten. Die Jahreszeiten sind immer der Rückfall. Gelten zwei Anlässe gleichzeitig, gewinnt der höhere Rang. Anlässe aus dem Kalender liefert Prisma (E9).
 - **Ordner anlegen:** typischerweise aus einem Video, aus dem jede Sekunde oder alle 10 s ein Bild entnommen wird. Abgespielt wird immer die Bildfolge, nie das Video. Die Schleifenlänge ist Anzahl Bilder × Intervall (z. B. 120 Bilder × 15 s = 30 min).
-- **Rückfallkette:** Fällt die gewählte Lichtquelle aus (live leer, schwarz oder farblos, Ordner fehlt oder ist fehlerhaft), gilt der Reihe nach: **Cover des laufenden Mediums** (Benni 15.12.) → **Anlass- bzw. Jahreszeit-Ordner** → **Standardbild**. Läuft kein Medium, entfällt die Cover-Stufe. **Musik-Cover werden nicht verwendet**, weil sie mit jedem Lied wechseln und die Stimmung zerreißen (Benni 15.12.). Die Cover-Stufe gilt nur für Film, Serie und Spiel. Das Standardbild liefert Luma mit; Benni kann es durch ein eigenes Bild ersetzen (z. B. aus dem `www`-Ordner). Jeder Rückfall ist in der Warum-Ansicht sichtbar.
+- **Rückfallkette:** Fällt die gewählte Lichtquelle aus (live leer, veraltet, fehlerhaft oder mehrmals in Folge vollständig schwarz; Ordner fehlt oder ist fehlerhaft; Kriterien §15 R20), gilt der Reihe nach: **Cover des laufenden Mediums** (Benni 15.12.) → **Anlass- bzw. Jahreszeit-Ordner** → **Standardbild**. Läuft kein Medium, entfällt die Cover-Stufe. **Musik-Cover werden nicht verwendet**, weil sie mit jedem Lied wechseln und die Stimmung zerreißen (Benni 15.12.). Die Cover-Stufe gilt nur für Film, Serie und Spiel. Das Standardbild liefert Luma mit; Benni kann es durch ein eigenes Bild ersetzen (z. B. aus dem `www`-Ordner). Jeder Rückfall ist in der Warum-Ansicht sichtbar.
 - Mitgeliefert werden je Jahreszeit ein Ordner und das Standardbild, editierbar, nicht löschbar. Eigene Ordner sind löschbar (mit Bestätigung und Verwenderliste).
 - Keine Bildhistorie, keine privaten Bilder im Repo oder Journal. Live-Bilder werden nie gespeichert (§9).
 
@@ -200,8 +200,8 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 13 | Tagesphase mit Anlass- bzw. Jahreszeit-Ordner (Endpunkt) |
 
 - **Homeoffice bleibt** (Benni 15.12.), auch wenn es gerade selten greift. Ein späteres Neubauen wäre teurer als eine ruhende Regel. Prisma-Wahrheit wie im Bestand (Homeoffice-Signal, zuhause, Werktag); Licht wie im Bestand: Deckenlicht kühlweiß (Bestand 5000 K).
-- **Arbeitslicht (= früher „Haushalt“, Benni 15.12.):** ein Modus für Arbeit und Haushalt. Auslöser: Raumtaster „an“ lang **oder** Knopf (Wandtablet, iPhone, Dashboard); Prisma macht daraus eine Wahrheit „Arbeitslicht aktiv“. Licht: **Deckenlampe hell plus das Licht der Tagesphase**, unabhängig von Theater-Mode, Medien und Raum dunkel (Prio 2c). **Keine Höchstdauer:** endet per „aus“ bzw. Knopf, beim Schlafbeginn oder bei „wirklich weg“. Heute gibt es keinen Knopf; Benni deaktiviert stattdessen die ganze Light Policy.
-- **Anruf (Benni 15.12.):** Solange Prisma „Anruf aktiv“ meldet und der Raum dunkel ist, macht Luma den Wohnbereich heller: Licht der Tagesphase plus Deckenlampe, wie beim Arbeitslicht. Nicht während Sleep. Nach dem Anruf geht es mit der normalen Kette weiter (sanfter Übergang).
+- **Arbeitslicht (= früher „Haushalt“, Benni 15.12.):** ein Modus für Arbeit und Haushalt. Auslöser: Raumtaster „an“ lang **oder** Knopf (Wandtablet, iPhone, Dashboard); Prisma macht daraus eine Wahrheit „Arbeitslicht aktiv“. Licht: **Deckenlampe hell plus das Licht der Tagesphase**, unabhängig von Theater-Mode, Medien und Raum dunkel (Prio 2c). **Keine Höchstdauer:** endet **nur per Knopf** (Raumtaster „aus“ schaltet nur seinen Bereich, Benni 15.12., R5), beim Schlafbeginn, **beim Gehen zu den Eltern** (Benni 15.12., R2) oder bei „wirklich weg“. Heute gibt es keinen Knopf; Benni deaktiviert stattdessen die ganze Light Policy.
+- **Anruf (Benni 15.12.):** Solange Prisma „Anruf aktiv“ meldet, Benni **zuhause** ist und der Raum dunkel ist, macht Luma den Wohnbereich heller: Licht der Tagesphase plus Deckenlampe, wie beim Arbeitslicht. Nicht während Sleep. Nach dem Anruf geht es mit der normalen Kette weiter (sanfter Übergang).
 - **Date (Benni 15.12.):** „Date aktiv“ wird wie Private Time behandelt (Prio 4, gleiches Licht), kein eigener Modus.
 - **Besuch (Benni 15.12.):** „Besuch da“ ändert an der Kette nichts; Besuch ist für Luma nur eine Info.
 - **Umschalter Theater-Mode ↔ Screen Harmony (Benni 15.12.):** Ein Knopf (Wandtablet, iPhone, Dashboard) schaltet während einer laufenden Wiedergabe in beide Richtungen um: Theater-Mode → Screen Harmony (= Wahl *Immersiv*: Farben vom Bildschirm, Helligkeit aus der Tagesphase) und zurück. Steht der Titel auf *Standard* oder *Ordner X*, führt der erste Druck in den Theater-Mode. Gilt immer, nicht nur bei Besuch.
@@ -216,7 +216,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ### 5.2 Raum dunkel / Lux-Gate (SOLL, F56 08.12.)
 - Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
-- Einschalten sofort; ausschalten erst, wenn mindestens **15 min** an **und** **5 min am Stück** hell.
+- Einschalten sofort; ausschalten erst, wenn das automatische Licht mindestens **15 min an** war **und** Prisma **5 min am Stück** hell meldet. Zuständigkeit (R8): Prisma meldet „Raum dunkel“ mit 40/90 lx und der 5-min-Bedingung; die 15-min-Mindestbrenndauer ist eine **Luma-Frist** ab dem Einschalten, keine Prisma-Bedingung.
 - Rückfall bei Sensorausfall: Außenschwellen (Winter 250/400, Frühling/Herbst 350/500, Sommer 400/550 lx).
 - Eingemessen wird der Lampenbeitrag **in Weiß bei der jeweiligen Helligkeit**. Farbiges Licht ergibt weniger Lux, es wird also eher zu viel abgezogen: Der Raum gilt dann eher als dunkel, und das Licht bleibt an. Das ist die sichere Richtung (Teufelsadvokat 10, 15.12.).
 - Henne-Ei-Schutz (Benni 14.12.): Prisma rechnet mit dem **Tageslichtanteil**, also Messwert minus erwarteter Beitrag der gerade eingeschalteten Lampen (je Lampe/Gruppe und Helligkeit eingemessen, §7.1). Eingeschaltetes Licht schaltet sich so nicht selbst aus. Das ersetzt die frühere Krücke „Aus-Schwelle = An-Schwelle + Beitrag + Reserve“.
@@ -232,7 +232,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Theater-Mode läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
 - Serie/Film-Unterscheidung braucht keine neue Logik: läuft über Quelle-Standard und Titel-Zuordnung.
-- **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Theater-Mode und wird die Wiedergabe pausiert, geht im Wohnzimmer gedimmtes Licht an (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
+- **Pause-Licht (Benni 14.12.):** Läuft auf einer Quelle Theater-Mode und wird die Wiedergabe pausiert, gehen die normalen Wohnbereichsgruppen gedimmt an (Kelvin der Tagesphase; R15) (Standard 20 % der Tagesphase, einstellbar; kurze Verzögerung, Standard 5 s, damit kurzes Pausieren nichts auslöst). Geht die Wiedergabe weiter, wird es wieder dunkel (mit der Wechselzeit). Braucht von Prisma den Wiedergabezustand der Quelle (spielt/pausiert).
 - **Musik (Benni 13.12., O3 = B):** Die HomePods sind eine normale Quelle nach demselben Muster und ersetzen die alte Sonder-Musikregel (Prio 8). Ab Werk steht die Quelle auf „Standard“, ändert also nichts, bis einem Titel bewusst ein Ordner zugeordnet wird (z. B. Geburtstagslied). Läuft nur Musik, gilt der Anlass- bzw. Jahreszeit-Ordner. Party ist ein von Hand gesetzter Anlass mit eigenem Party-Ordner (§4.3, O22). Prisma führt die HomePods bereits als Quelle (`media.homepods.playback`, `media.homepods.track_class`); die Aussage aus #56 (07.12.), die HomePods seien keine Medienquelle mehr, betraf die alte Medienkette, nicht Prisma.
 
 ### 5.4 Manuelle Bedienung, Raumtaster, Arbeitslicht (SOLL, F56 + P36, 08.12.)
@@ -250,7 +250,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
     - **Früheres Ende:** „aus“ beendet den Nachtweg sofort. Kommt nach „an“ gar keine Flurbewegung, gehen die Lampen nach dem Nachtlicht-Timer aus (Standard 3 min). Kommt nach dem Hinweg keine Rückweg-Bewegung, endet der Nachtweg still nach einer Höchstdauer (Standard 30 min), ohne dass dabei Licht brennt.
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
   - **„an“ lang = Arbeitslicht:** Deckenlampe hell plus Licht der Tagesphase, hält Theater-Mode zurück. Arbeitslicht und Haushaltslicht sind derselbe Modus; auslösbar auch per Knopf (§5.1, Benni 15.12.).
-  - **Ende der Überstimmung und des Arbeitslichts:** „aus“, Schlafbeginn und **„wirklich weg“** (Benni 15.12.), wie bei der manuellen Ausnahme. So brennt nach dem Gehen nichts weiter.
+  - **Ende der Überstimmung:** „aus“, Schlafbeginn und **„wirklich weg“** (Benni 15.12.), wie bei der manuellen Ausnahme. So brennt nach dem Gehen nichts weiter. Das **Arbeitslicht** endet nur per Knopf, beim Schlafbeginn, beim Gehen zu den Eltern oder bei „wirklich weg“ (§5.1).
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
 
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
@@ -330,7 +330,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Helligkeit in Prozent anzeigen (intern 0–255).
 - **Warum-Ansicht:** je Lampe/Gruppe, welche Regel gewonnen hat und warum (mit Prisma-Vertrag und Wert).
 - Hinweis „neue Titel, Zuordnung prüfen“ (Badge) und Baum Quelle → Titel mit Vererbung: UX-Vorschläge, nicht beschlossen.
-- Konfiguration gehört dem Plugin (eigenes Schema in der Kaleido-Datenbank); Prisma hält nur Referenzen (ADR 0003 Punkt 7).
+- Konfiguration gehört dem Plugin (eigenes Schema in der Kaleido-Datenbank); Prisma hält nur Referenzen (KA K4/K12, G3).
 
 ---
 
@@ -368,9 +368,16 @@ Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. Screen Harmony ist 
 | Quelle | Übernehmen | Bekannte Fehler, beim Übernehmen beheben |
 |---|---|---|
 | `benni_light_policy` v0.3.12 | Prioritätskette, Helligkeitsprofile, Gaming-/Titel-Zuordnung, Startup-Prüfung, Tests | **G06** Musik-Gate kennt `music` nicht · **G17** Flur/Bad/Ring ohne Startup-Pfad · `provisional_sleep` = Hard-Off · `look_found=false` ungeprüft |
-| `benni_scene_presets` v0.1.5 | Farbmanagement, Smart Shuffle, Kelvin-Logik, Import/Export, Tests | **D65** Division durch null am Weißpunkt · dynamischer Loop bricht bei fehlendem Lampenzustand ab · `rgbww` fehlt im RGB-Test · Kelvin ohne Gerätegrenzen |
+| `benni_scene_presets` v0.1.5 | Farbmanagement, Kelvin-Logik, Import/Export, Tests (Smart Shuffle entfällt, ersetzt durch Bildordner) | **D65** Division durch null am Weißpunkt · dynamischer Loop bricht bei fehlendem Lampenzustand ab · `rgbww` fehlt im RGB-Test · Kelvin ohne Gerätegrenzen |
 
 Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
+
+**Übernahmematrix (R27):**
+| Art | Inhalt | Umgang |
+|---|---|---|
+| bleibt fachlich gültig | Prioritätskette, Helligkeitsprofile, Gaming-/Titel-Zuordnung, Raumtaster, Flur/Bad, Kelvin-Werte, Geräteprofile, Korrekturen, Gruppenzuordnung | Regressionstests laufen gegen Luma; Daten per Import mit Zuordnungsnachweis |
+| durch neuen Bildpfad ersetzt | Paletten, Smart Shuffle, Looks, Szenen | Szenario wird mit Bildordner/Immersiv neu getestet; alte Paletten nur als bewusst geprüfte Migration (z. B. Ordner mit einem Bild) |
+| bewusst Legacy | `apply_look`/`stop_look`, Look-Schalter, Preview | kein Test, kein Nachbau |
 
 ---
 
@@ -420,11 +427,11 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 
 ## 13. Abnahme (Rahmen)
 1. Prisma-Bedarfsliste vollständig vorhanden und geprüft (G2).
-2. Einrichtungsmodus: ohne Abschluss keine Logik, kein Senden.
-3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests aus Light Policy und Scene Presets laufen gegen Luma. Replay berücksichtigt Eingänge, Konfigurationsstand, Ausgangszustand, Fristen und Rückmeldungen (K4); Smart Shuffle und Timer sind im Replay reproduzierbar.
+2. Einrichtungsmodus: ohne Abschluss keine Logik und keine **automatischen** Aktionen; ausdrücklich ausgelöste Testaktionen nur über den sicheren Sendeweg mit Hoheit, nach Deaktivieren der alten Schreiber, mit Herkunft „Luma-Test“ (R24).
+3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests nach der Übernahmematrix (§10) laufen gegen Luma. Replay berücksichtigt Eingänge, Konfigurationsstand, Ausgangszustand, Fristen und Rückmeldungen (K4); Bild-/Farbwerte, Reihenfolge, Fristen, manuelle Ausnahmen und Timer sind im Replay reproduzierbar.
 4. Gegenbeispiele: Simulation verändert keine echte Frist; Abbruch während eines Farbablaufs führt zu neuer echter Auswertung; Neustart mit gespeicherter manueller Ausnahme spielt keinen alten Befehl ab.
 5. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
-6. **Einführung (Benni 15.12.):** Luma wird erst veröffentlicht, wenn **alle** Bauphasen fertig sind; die Phasen werden per CI und Replay geprüft, nicht einzeln live. Live-Test: Die Integration Light Policy wird **deaktiviert, bleibt aber installiert**; dann wird Luma installiert. Schlägt der Test fehl, wird das Plugin entfernt und die Light Policy wieder aktiviert. Danach höchstens eine Reparaturschleife und ein neuer Test. Das alles läuft als **Beta**; erst danach folgt ein Release, dem höchstens zwei bis drei Korrekturpakete folgen. Danach muss die Logik stehen.
+6. **Einführung (Benni 15.12.):** Luma wird erst veröffentlicht, wenn **alle** Bauphasen fertig sind; die Phasen werden per CI und Replay geprüft, nicht einzeln live. Live-Test: Die Integrationen Light Policy **und** Scene Presets werden **deaktiviert, bleiben aber installiert** (vorher Bestandsaufnahme weiterer Aufrufer, z. B. Automationen mit Look-Diensten, und Sicherung der Kaleido-Datenbank/Luma-Konfiguration); dann wird Luma installiert. Schlägt der Test fehl, wird zuerst Luma vollständig gestoppt und entfernt (Senden aus, Hoheit zurück), dann werden beide alten Integrationen wieder aktiviert. Die alte Light Policy liest die Tagesphase aus `benni_core_state`, nicht aus Prisma; der Rückweg bleibt also auch nach der M9.2-Umstellung in Prisma intakt, solange `benni_core_state` installiert bleibt (R26). Danach höchstens eine Reparaturschleife und ein neuer Test. Das alles läuft als **Beta**; erst danach folgt ein Release, dem höchstens zwei bis drei Korrekturpakete folgen. Danach muss die Logik stehen.
 7. Bekannte Bestandsfehler (§10) behoben.
 8. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
 
@@ -462,3 +469,38 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S22 | Abends Netflix auf „Immersiv“, das Live-Bild kommt schwarz oder farblos an (Vermutung: Kopierschutz) | Rückfall auf das Cover des laufenden Titels, sonst Jahreszeit-Ordner; sichtbar in der Warum-Ansicht | ✓ (Ob das Live-Bild bei Netflix schwarz ist, ist ungeprüft) |
 | S23 | Herbstabend, nur Musik läuft, kein Fernseher | Herbst-Ordner als Diashow (z. B. 15 s je Bild, weich überblendet), Helligkeit aus der Tagesphase | ✓ |
 | S24 | Herbst-Ordner ist beschädigt oder gelöscht | Läuft ein Film oder Spiel: dessen Cover; bei Musik oder ohne Medium: Standardbild. Die Wohnung bleibt nicht dunkel | ✓ |
+
+---
+
+## 15. Präzisierungen aus der Review-Runde 1 ([#71](https://github.com/levtos/benni_light_policy/issues/71), 15.12.2026)
+
+Verhaltensentscheidungen Benni: R2, R5, R13, R16. Alles andere sind technische Festlegungen der KIs; Benni kann widersprechen.
+
+- **R1 Sleep:** Sleep ist eine **dauerhafte Sperre** des automatischen Einschaltens, solange Sleep gilt; der Hard-Off passiert nur beim Eintritt. Erlaubt bleiben: manuell eingeschaltete Lampen (Ausnahme), Nachtweg, Flur-Nachtstufe, Waking. Neustart während Sleep: kein erneuter Hard-Off. Fand der Schlafbeginn während eines Ausfalls statt, schaltet Luma nach dem Wiederanlauf nur Lampen aus, deren letzter Zustand nachweislich von Luma stammt; unbekannte Herkunft schützt die Lampe.
+- **R2 Eltern (Benni):** Das Arbeitslicht endet beim Gehen zu den Eltern. Anruf-Aufhellung nur, wenn Benni zuhause ist. Waking nur, wenn Benni zuhause ist (Lux-Override von Waking unverändert).
+- **R3 Kommen und Gehen:** Prisma liefert „gerade angekommen“ als zeitlich begrenzte Beobachtung (vorhanden: `presence.arrived_recently`); Luma behandelt sie als zuhause, bis der Ort bestätigt ist oder eine neuere gegenteilige Beobachtung kommt. Beim Gehen: 30 s Nachleuchten mit Ausblenden in Luma, danach aus bzw. Simulation. Rückkehr innerhalb der Frist bricht sie ab. Die 2-min-Türregel bleibt in Prisma (#278).
+- **R4 Überlappende Gruppen:** Luma ermittelt **je Lampe genau einen Gewinner** und sendet je Lampe genau einen Wunsch. Spezifischere Gruppe vor allgemeiner; bei Gleichrang gilt eine einstellbare Gruppenreihenfolge, und die Einrichtung warnt. Nudge wird einmal je Lampe aus der Gewinnergruppe angewendet. „Nicht freigegeben“ heißt nicht „aus“, wenn eine andere berechtigte Gruppe die Lampe braucht. Manuelle Ausnahmen hängen an der Lampe.
+- **R5 Taster (Benni):** Nur der Knopf beendet das Arbeitslicht. Raumtaster „aus“ schaltet nur die eigenen Gruppen aus (manuelles Aus dort).
+- **R6 Nachtweg als Ablauf:** Warten auf Hinweg → Nachlauf → Warten auf Rückweg → Nachlauf → Ende, mit absoluten Fristen. Nur eine **neue** Bewegungsflanke (eigene Ereigniskennung) zählt; dieselbe Meldung zweimal löst nichts aus. Sind Hin- und Rückweg nicht trennbar, gelten die Timer als begrenzter Rückfall. Flur-Auto-Off zählt ab Ende der letzten gültigen Bewegung. Neustart: kein Nachholen.
+- **R7 Wecklicht:** Der Sonnenaufgangs-Ordner läuft **einmal** bis zum letzten Bild und hält es, bis Waking endet (keine Schleife). Dauer und Helligkeitsrampe sind getrennt einstellbar und beziehen sich auf den Beginn von Waking. Neustart: Weiter an der erreichten Stelle. Bei Awake direkt in den normalen Sollzustand, ohne Aus/Ein dazwischen.
+- **R8:** siehe §5.2 (15 min = Luma-Frist, 5 min hell = Prisma).
+- **R9 Messquellen:** Schwellen, Glättung und Einmessdaten **je Messquelle** in Prisma; Lampenbeitrag aus den tatsächlich leuchtenden Lampen (nicht doppelt gezählt). Außen-Rückfall ohne Lampenabzug, Flur getrennt. Fehlende Einmessung ist ein Qualitätsbefund, kein Nullbeitrag.
+- **R10 Einmessen:** siehe §3 Rückgabe (Luma berechnet, Benni übernimmt in Prisma).
+- **R11 Ereignisse:** Tasterereignisse brauchen eine Ereigniskennung und Reihenfolge (Prisma #281). Ein nach Neustart im Snapshot sichtbares Ereignis löst nichts erneut aus; verpasste Einmalaktionen werden nicht nachgeholt.
+- **R12 Teilweise unbekannte Fakten:** Die **Qualitätsmatrix je Regel** (O11) ist Pflichtergebnis der ersten Bauphase, vor den Fachregeln. Sleep, Abwesenheit und Hard-Off hängen nicht an der Tagesphase. Fehlt beim allerersten Start eine gültige Tagesphase, nutzt Luma einen neutralen Lichtwunsch (4000 K, 50 %) und erfindet keine Ersatzphase. Herkunft unbekannt schützt die Lampe.
+- **R13 Bias Light (Benni):** Pluggy schaltet es, solange der Fernseher läuft (Prisma-Wahrheit „Fernseher an“). Keine Verbindung zwischen Luma und Pluggy nötig.
+- **R14 Medienidentität:** siehe E8. „Merken“ nur mit bestätigtem Titelschlüssel und nur für die bewusst gewählte Einstellung, nie für einen gerade angezeigten Rückfall. Neue Sitzung oder Titelwechsel beenden den Umschalter; Pause derselben Sitzung erhält ihn. Ist das führende Gerät unbekannt, kein Rückgriff auf nachrangige Quellen.
+- **R15 Pause und Musik:** Pause-Licht = normale Wohnbereichsgruppen mit 20 % der Tagesphasen-Helligkeit, nur solange Theater-Mode wirkt und „pausiert“ bestätigt ist. Für Quellen ohne Bild (Musik) gibt es die Wahlen Standard, Theater-Mode und Ordner X; *Immersiv* und der Umschalter werden dort nicht angeboten.
+- **R16 Simulation (Benni):** Läuft bis zum Ende des nachgespielten Abends; Bennis Schlaf an einem anderen Ort beendet sie nicht (Prio 2 Sleep gilt nur zuhause). Rahmen von Prisma: abwesend und abends dunkel, nie morgens. Bei späterem Weggehen oder Neustart steigt sie an der aktuellen Stelle ein (relativ zum Dunkelwerden), ohne Nachholen und ohne Schleife.
+- **R17 Aufzeichnung:** Luma zeichnet auf (nicht Prisma): logische Lampenreferenz, An/Aus, Zeit relativ zum Dunkelwerden, Theater-Abschnitte markiert. Nur echte Anwesenheitsabende mit gültigem Ist; Test, Einmessen, Simulation und Ausfälle nie. Aufbewahrung Startwert 60 Abende. Bis zum ersten brauchbaren Abend: Tagesphasenlicht im Wohnbereich ab Dunkelwerden bis Beginn „frühe Nacht“, Ende zufällig ±15 min.
+- **R18 Rückfallkette endlich:** Jede Quelle wird je Auswertung höchstens einmal geprüft. Ist auch das editierbare Standardbild ungültig, gilt ein fest eingebautes Notfallbild. Ordner-Import sortiert numerisch, prüft die Bilder und behält die letzte gültige Version bis zur erfolgreichen Übernahme.
+- **R19 Gerätefähigkeiten:** E5 (Prisma #277) liefert je Lampe Farbmodi, Kelvin-Bereich und ob sie selbst überblenden kann. Farbsperre: Eine Bildfarbe gilt als „bei“ einer gesperrten Katalogfarbe, wenn ihr Farbabstand (CIELAB ΔE2000) unter einem einstellbaren Wert liegt (Startwert 10); dann wird die nächste erlaubte Farbe genommen, gibt es keine, das Weiß der Tagesphase. Reine RGB-Lampen nähern Weiß an.
+- **R20 Bild gültig?** Ausfall nur bei: kein Bild, veraltet, fehlerhaft, oder **zweimal in Folge** vollständig schwarz (>98 % der Pixel nahezu schwarz). Einmal schwarz (z. B. Abblende) und dunkle Szenen sind gültig. Neutrale Flächen ergeben das Weiß der Tagesphase. Nuancen nur, wenn nach den Messbereichen tatsächlich zu wenige unterscheidbare Farben übrig sind. Tests mit synthetischen Bildern.
+- **R21 Gates für Screen Harmony (L5):** Fachlich entschieden; technisch offen und Voraussetzung: Traber-Fähigkeit und geschützter Abruf (Prisma #274), Bildbedarf und Farbeingang im Kaleido-SDK (#11), Bildaufbereitung außerhalb des Fachkerns, PC-Pfad mit denselben Messbereichen und nur Farbwerten. #57 §13 ist verbindliche Abnahmegrundlage.
+- **R22 Takt und Frische:** Je Quelle höchstens ein laufender Abruf; Sitzungs- und Profilkennung, absolute Frist; Halten nur in derselben Sitzung bis zum nächsten regulären Versuch; bei Quellenwechsel, Widerruf oder Neustart sofort verwerfen; kein Nachholen, keine Wiederholschleife. „Bild holen“ schaltet keine Lampe; Replay löst nie eine Aufnahme aus. Stufentest-Werte sind Ziele, Gates nur für Stabilität.
+- **R23 Übergänge:** Lampen ohne eigene Überblendung wechseln bei allen Bildquellen direkt (in der Einrichtung gekennzeichnet). Überblendzeit höchstens bis zum nächsten Takt. Ein neuer, höherrangiger Sollzustand beendet einen laufenden Übergang; keine nachlaufenden Zwischenbefehle.
+- **R24:** siehe §13 Nr. 2. Echte Testaktionen werden mit Herkunft „Luma-Test“ angemeldet und nie als Abend aufgezeichnet.
+- **R25:** siehe E8, E12, E13, E15. Eigentümer: Mess- und Wahrheitsparameter sowie Anlassdefinitionen in Prisma; Lichtwahl, Lichtfristen und Gestaltung in Luma.
+- **R26:** siehe §13 Nr. 6.
+- **R27:** siehe Übernahmematrix §10.
+
