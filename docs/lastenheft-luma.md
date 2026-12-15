@@ -81,8 +81,8 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
 | E5 | Ist-Zustand je Lampe + Herkunft (manuell/automatisch) je logischer Ressource | Soll-Ist, manuelle Ausnahme | #176 geschlossen; Ressourcenfunktion KA K8 offen |
-| E6 | Schlafzustand (awake / pre-sleep / sleep / waking) | Sleep, Wecken | Bestand; Mapping `provisional_sleep` ↔ Pre-Sleep BELEG |
-| E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG. **Regel Benni 14.12.:** schnelles „Wohnung verlassen“ über den Etagentür-Kontakt: Bewegung in der Wohnung erkannt → Etagentür auf **und zu** → Bewegungsmelder (hängt über der Etagentür) erkennt 2 min keine Bewegung → verlassen. Bewegung nach der Tür = gekommen/geblieben. Nur angelehnte Tür (z. B. Müll rausbringen) löst nichts aus, weil kein „zu“. Licht dann mit 30 s Nachleuchten aus. Ist eine Anwesenheits-Wahrheit in Prisma; Luma reagiert nur auf „away“ |
+| E6 | Schlafzustand (awake / pre-sleep / sleep / waking) **mit Übergangszeitpunkt** (stabiler Beginn von Waking) | Sleep, Wecken, Nachtweg | Bestand; Mapping der vier Zustände und Bettschalter-Bedeutung mit Schlummer abstimmen (G2-Prüfung vor der Bauphase Wecken, §15.2 R44) |
+| E7 | Anwesenheit (home / parents / away, „wirklich weg“) und Ankunft (Heimkommen-Flanke) | Aus-Regeln, Simulation, Heimkommen | Bestand (heute `presence_transition = coming_home`); Prisma-Vertrag „Ankunft“ BELEG. **Regel Benni 14.12.:** schnelles „Wohnung verlassen“ über den Etagentür-Kontakt: Bewegung in der Wohnung erkannt → Etagentür auf **und zu** → Bewegungsmelder (hängt über der Etagentür) erkennt 2 min keine Bewegung → verlassen. Bewegung nach der Tür = gekommen/geblieben. Nur angelehnte Tür (z. B. Müll rausbringen) löst nichts aus, weil kein „zu“. Licht dann mit 30 s Nachleuchten aus. Ist eine Anwesenheits-Wahrheit in Prisma (**„Wohnung verlassen“ mit Zeitbezug**, getrennt vom Ort). Luma sperrt danach das reguläre Anwesenheitslicht bis zur bestätigten Rückkehr; der Ort („bei Eltern“ / „wirklich weg“) entscheidet über manuelle Ausnahmen und den Simulationsrahmen (§15.2 R40) |
 | E8 | Medien: führendes Gerät, Wiedergabezustand (spielt/pausiert/gestoppt), **Sitzungskennung** und **stabiler Titelschlüssel je Quelle** (opak, für alle Quellen, nicht nur Spiele), Titelklasse | Kino, Gaming, Screen Harmony, Merken | Titelklassen vorhanden; führendes Gerät fehlerhaft (Prisma#285); Titelschlüssel und Sitzung offen (Prisma#274/#285) |
 | E9 | Anlässe als Prisma-Wahrheit (Benni 15.12.): Jahreszeit; feste Tage (z. B. Geburtstag 21.10., Silvester) und wandernde Feste, **von Prisma selbst berechnet** (Ostern, Advent 1–4, Weihnachten; Karneval am 11.11., an Weiberfastnacht und an Rosenmontag); dazu ein **Partytag-Knopf** für Spontanes. Mehrere Anlässe dürfen gleichzeitig gelten; den Vorrang fürs Licht entscheidet Luma (§4.3). | Ordnerwahl | Prisma kennt heute nur die Jahreszeit; Feiertags-ICS enthält nur gesetzliche Feiertage. Ein berechnetes Kalender-Thema wurde im Live-System nicht gefunden (15.12.) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
@@ -192,7 +192,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 2b | Waking (bis 255, **auch bei hellem Raum**: Das Licht soll wecken; Benni 15.12.) |
 | 2c | Raumtaster „an“ und Arbeitslicht: ein bewusster Tastendruck schlägt die Automatik, auch Theater-Mode und „Raum nicht dunkel“ |
 | 2d | Anruf aktiv: Wohnbereich heller, solange der Anruf läuft (Benni 15.12.) |
-| 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
+| 3 | Abwesend (away, bzw. „Wohnung verlassen“ nach 30 s Nachleuchten) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel **und Mindestbrenndauer (15 min) abgelaufen** → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6; §15.2 R42) |
 | 4–5 | Private Time (auch bei „Date aktiv“, gleiches Licht, Benni 15.12.), Homeoffice (beide bleiben, Benni 15.12.; Haushalt ist im Arbeitslicht aufgegangen, Prio 2c) |
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
@@ -275,7 +275,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 ### 5.7 Flur und Bad (SOLL, F56 F3)
 - **Flur:** zwei Stufen **Wach** und **Nacht**, je eine Kelvin-Definition mit eigener Helligkeit (Anhalt: Nacht ~2700 K, Wach ~3500–4000 K), Auto-Off (Bestand 120 s). Nacht = Orientierungslicht während Sleep.
 - **Flur richtet sich nach seiner eigenen Helligkeit** (Benni 14.12.): Bewegung im Flur schaltet das Licht ein, wenn der **Flur selbst** dunkel ist (eigener Lux-Wert des Bewegungsmelders, Standard-Schwelle 100 lx, einstellbar), unabhängig von Außen- und Wohnzimmerhelligkeit. Grund: Der Flur hat kein Fenster; ist die Verbindungstür angelehnt, ist er dunkel, auch wenn es draußen hell ist. Die Lux-Schwelle entscheidet nur beim Einschalten; ausgeschaltet wird über „keine Bewegung“, daher schaltet sich das Flurlicht nicht selbst aus. Allgemein: Jeder Raum mit eigenem Lux-Sensor bekommt sein eigenes „Raum dunkel“ in Prisma (§3 E2).
-- **Bad:** nur Schalter (Shelly, an/aus). Vergessensschutz **3600 s**; bei „wirklich weg“ schon früher aus.
+- **Bad:** nur Schalter (Shelly, an/aus). Vergessensschutz **3600 s** als **Obergrenze** (F56 F3) ab bestätigtem Einschalten; Aktivität oder Neustart verlängern ihn nicht. Er ist eine Bad-eigene Aus-Regel mit Vorrang vor der manuellen Ein-Ausnahme im Bad (gilt nur dort). Bei „wirklich weg“ schon früher aus.
 - Flur und Bad nehmen beim Start denselben Prüfpfad wie das Wohnzimmer (Bestandsfehler G17 beheben).
 
 ---
@@ -367,7 +367,7 @@ Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. Screen Harmony ist 
 
 | Quelle | Übernehmen | Bekannte Fehler, beim Übernehmen beheben |
 |---|---|---|
-| `benni_light_policy` v0.3.12 | Prioritätskette, Helligkeitsprofile, Gaming-/Titel-Zuordnung, Startup-Prüfung, Tests | **G06** Musik-Gate kennt `music` nicht · **G17** Flur/Bad/Ring ohne Startup-Pfad · `provisional_sleep` = Hard-Off · `look_found=false` ungeprüft |
+| `benni_light_policy` v0.3.12 | Prioritätskette, Helligkeitsprofile, Gaming-/Titel-Zuordnung, Startup-Prüfung, Tests (nicht übernommen: Verlängerung des Bad-Timers bei Aktivität, R43) | **G06** Musik-Gate kennt `music` nicht · **G17** Flur/Bad/Ring ohne Startup-Pfad · `provisional_sleep` = Hard-Off · `look_found=false` ungeprüft |
 | `benni_scene_presets` v0.1.5 | Farbmanagement, Kelvin-Logik, Import/Export, Tests (Smart Shuffle entfällt, ersetzt durch Bildordner) | **D65** Division durch null am Weißpunkt · dynamischer Loop bricht bei fehlendem Lampenzustand ab · `rgbww` fehlt im RGB-Test · Kelvin ohne Gerätegrenzen |
 
 Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
@@ -529,4 +529,21 @@ Verhaltensentscheidungen Benni: R2, R5, R13, R16. Alles andere sind technische F
 | Wecken, Simulation | Simulationsrahmen #282 | Prisma |
 
 E12 entfällt (Titelschlüssel genügt), E13 ist kein Gate für Luma 1.0. Sammelstand in [Prisma#284](https://github.com/levtos/prisma/issues/284).
+
+### 15.2 Runde 3 ([#71](https://github.com/levtos/benni_light_policy/issues/71), 15.12.2026)
+
+- **R39 Knöpfe sind Ereignisse:** Arbeitslicht- und Partytag-Knopf sind **Tasten ohne eigenen Zustand** (HA `input_button`), keine rastenden Schalter. Ein Druck ist eine Anforderung zum Umschalten; Prisma besitzt den Modus und alle Endbedingungen (Sleep, Eltern, wirklich weg, Betriebstagwechsel). Die Anzeige am Knopf zeigt Prismas Zustand. Ein beendeter Modus wird so nie durch einen alten Helferwert wieder eingeschaltet. Raumtaster lang und Knopf landen beim selben Prisma-Modus.
+- **R40 Schnelles Gehen wirkt bis zur Rückkehr:** Nach bestätigtem „Wohnung verlassen“ und 30 s Nachleuchten bleibt das reguläre Anwesenheitslicht gesperrt, bis Prisma eine **neuere** Rückkehr bestätigt (Ankunft oder Bewegung nach Türöffnung). Es zählt die zeitliche Reihenfolge der Beobachtungen; eine ältere Ankunftsmeldung überstimmt keinen neueren Weggang. Der Ortswert bleibt maßgeblich für manuelle Ausnahmen (R28) und den Simulationsrahmen.
+- **R41 Ausnahmen mit Beobachtungsbezug:** Zu jeder gespeicherten manuellen Ausnahme merkt Luma die zugehörige Beobachtung (Zeit/Kennung aus E5) und die letzte Rücksetzgrenze (Gegentaste, Sleep-Beginn, wirklich weg). Nur eine manuelle Beobachtung, die **nach** der Rücksetzgrenze liegt, erzeugt wieder eine Ausnahme; ein noch stehender alter Herkunftswert „manuell“ nicht. Rücksetzungen während eines Ausfalls nutzen den von Prisma bestätigten Übergangszeitpunkt; ohne Beleg wird nichts erfunden und die Herkunftssperre bleibt (Prisma #277).
+- **R42 Mindestbrenndauer im Gate:** Prio 3 „Raum nicht dunkel → aus“ gilt erst nach Ablauf der 15 min. Die Frist beginnt mit dem **bestätigten** automatischen Einschalten (nicht mit dem Versand); Helligkeits- und Farbwechsel starten sie nicht neu. Ihr Ablauf ist ein Kaleido-Timer, also auch ohne neuen Sensorwert. Sie blockiert nur das luxbedingte Aus, nie Sleep, bewusstes Aus, Weggang oder Theater-Mode. Wird es vor Ablauf wieder dunkel, bleibt das Licht an.
+- **R43 Bad:** siehe §5.7. E5/K8 und der Aktionskatalog tragen auch reine An/Aus-Lampen ohne Kelvin oder Helligkeit.
+- **R44 Gates Schlaf und Anwesenheit:** Ergänzung zur Tabelle in §15.1:
+
+| Bauphase | zusätzliche Prüfung vorhandener Verträge (G2, kein neues Issue nötig) |
+|---|---|
+| Kernlicht | E7 Anwesenheit inkl. „Wohnung verlassen“ (#278) und Reihenfolge der Beobachtungen; E15 Private Time, Date, Anruf |
+| Bedienung | E6 Sleep-Beginn mit Zeitpunkt (Nachtweg, Hard-Off) |
+| Wecken, Simulation | E6: bestätigtes Mapping der vier Schlafzustände, stabiler Beginn von Waking, Bedeutung des Bettschalters mit **Schlummer** abgestimmt; erst danach Weck-Logik. #282 allein genügt nicht. |
+
+Der Soll-Ist-Abgleich über E5 wird nirgends als kausaler Wirkungsbeleg bezeichnet (E13 bleibt Plattformthema).
 
