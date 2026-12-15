@@ -87,11 +87,11 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E9 | Anlässe als Prisma-Wahrheit (Benni 15.12.): Jahreszeit; feste Tage (z. B. Geburtstag 21.10., Silvester) und wandernde Feste, **von Prisma selbst berechnet** (Ostern, Advent 1–4, Weihnachten; Karneval am 11.11., an Weiberfastnacht und an Rosenmontag); dazu ein **Partytag-Knopf** für Spontanes. Mehrere Anlässe dürfen gleichzeitig gelten; den Vorrang fürs Licht entscheidet Luma (§4.3). | Ordnerwahl | Prisma kennt heute nur die Jahreszeit; Feiertags-ICS enthält nur gesetzliche Feiertage. Ein berechnetes Kalender-Thema wurde im Live-System nicht gefunden (15.12.) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
 | E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen; lief im Bestand laut HA-Historie durchaus (Modus `presence_sim`, 28 Zeiträume in 4 Wochen bis 15.12.) |
-| E12 | Referenz Lichtquelle/Kelvin-Definition (nur Referenz, keine Luma-Auswahl oder Regellogik in Prisma) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
-| E13 | Wirkungsbeleg einer automatischen Aktion (eigenes Gate, nicht gleich HA-Quittung) | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
+| E12 | ~~Referenz Lichtquelle/Kelvin-Definition~~ **entfällt 15.12.:** Prisma liefert nur den Titelschlüssel (E8); die Zuordnung Titel → Wahl und alle Kelvin-Definitionen liegen in Luma | — | Prisma#259 auf Restumfang reduziert |
+| E13 | Wirkungsbeleg einer automatischen Aktion (eigenes Gate, nicht gleich HA-Quittung) | Journal, Diagnose | **kein Gate für Luma 1.0**: Kaleido führt den kausalen Nachweis außerhalb seines Umfangs; Luma prüft Wirkung per Soll-Ist (E5). [Prisma#263](https://github.com/levtos/prisma/issues/263) bleibt Plattformthema |
 | E14 | Bildschirm-Aufnahme (Screen Harmony, Pflicht für Luma) und stabiler Titel-/Spielschlüssel | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
 | E15 | Aktivität (Private Time, Date `media.date_time`, Homeoffice, Arbeitslicht, Freizeit/Leerlauf, Gaming) und Anruf `communication.call.active` | Prio 2c, 2d, 4–5 und 8 | Private Time, Date, Anruf live vorhanden; Homeoffice/Arbeitslicht Prisma#283. Besuch und „leise“ nutzt Luma nicht. |
-| E16 | Cover des laufenden Mediums (TV, PC, PlayStation, Musik) | Rückfall-Lichtquelle (§4.3) | geplante Cover-Bibliothek in Prisma; Stand ungeprüft |
+| E16 | Cover des laufenden Mediums (Film, Serie, Spiel; keine Musik-Cover) | Rückfall-Lichtquelle (§4.3) | Teilvertrag in [Prisma#273](https://github.com/levtos/prisma/issues/273): Medienidentität, Asset-Revision, Artwork-Typ (Cover vs. Platzhalter/Logo), Quality, autorisierter Einzelabruf (§15 R33) |
 
 **Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
 
@@ -112,8 +112,8 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | E9 Anlass | 🟡 | `season.meteorological`, `day.context`, `day.holiday_at` vorhanden. Es fehlen: berechnete Anlässe (Ostern, Advent, Karneval …), feste Tage aus einer Liste in Prisma, Partytag-Knopf. Live speist die Light Policy ihr „Kalender-Thema“ aus `day_context` (werktag/wochenende/frei), Event-Themen greifen daher heute nicht (15.12.: Preset `winter_…` trotz Adventszeit) |
 | E10 Raumtaster | ❌ | keine Vorlage für Tasterereignisse (kurz/lang, an/aus) |
 | E11 Simulation | 🟡 | `simulation.state` vorhanden, aber **„bei Eltern“ → inaktiv** (widerspricht O14 = C) und nur abends/spätabends; anpassen |
-| E12 Quellen-Referenz | ❌ | Prisma#259 offen |
-| E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
+| E12 Quellen-Referenz | entfällt | ersetzt durch Titelschlüssel (E8); Zuordnung Titel → Wahl speichert Luma (Prisma#259, 15.12.) |
+| E13 Wirkungsbeleg | ⏸ | kein Gate für Luma 1.0; Wirkung prüft Luma per Soll-Ist über E5 (§15 R38) |
 | E14 Bildschirmbild | ❌ | Prisma#274 offen (Pflicht, Voraussetzung für L5) |
 | E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Arbeitslicht fehlen als Prisma-Wahrheit. Beide bleiben (Benni 15.12.); Arbeitslicht per Taster lang oder Knopf (§5.1) |
 | E16 Cover | ❓ | nicht geprüft (Abgleich vom 14.12. kannte diesen Bedarf noch nicht) |
@@ -357,7 +357,7 @@ Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. Screen Harmony ist 
 - **Farben direkt senden** (O23): Die Bildfarbe wird an Farbraum und Geräteprofil der Lampe angepasst und direkt gesendet, nicht auf den Katalog gerundet. So sind Übergänge stufenlos. Der Farbkatalog bleibt für Farbtest, Profilkorrektur und Farbsperren: Liegt eine Bildfarbe bei einer gesperrten Katalogfarbe, wird die nächste erlaubte genommen. Zwischenfarben beim Überblenden erzeugt die Lampe selbst.
 - **Zu wenig Farben** (O10): Liefert ein Bild weniger brauchbare Farben als Lampen, werden zuerst Nuancen der vorhandenen Farben genommen, erst dann wird eine Farbe wiederholt. Fast farblose Bereiche (Grau, Weiß, Silber) ergeben das **Weiß der Tagesphase** (Kelvin), kein Grau.
 - **Dunkle Szene ≠ Ausfall:** Eine dunkle Filmszene ergibt dunkle Farben in normaler Helligkeit der Tagesphase. Ein leeres, schwarzes, veraltetes oder fehlerhaftes Bild ist ein Ausfall.
-- **Ausfall:** Die letzten gültigen Farben bleiben höchstens bis zum nächsten regulären Versuch. Klappt der auch nicht, greift die Rückfallkette aus §4.3 (Cover → Anlass-/Jahreszeit-Ordner → Standardbild). Nie schwarz.
+- **Ausfall (R35):** Erstes vollständig schwarzes Bild = Verdacht: keine schwarze Zielfarbe, die letzten brauchbaren Farben bleiben in derselben Sitzung bis zum nächsten Versuch (ohne brauchbare Vorfarben direkt Rückfall). Zweites schwarzes Bild in Folge = bestätigter Ausfall: sofort Rückfallkette aus §4.3 (Cover → Anlass-/Jahreszeit-Ordner → Standardbild), kein weiterer Haltezyklus. Ein brauchbares Bild setzt den Zähler zurück, ein Sitzungswechsel verwirft alles. Andere Ausfälle (kein Bild, veraltet, fehlerhaft): letzte Farben höchstens bis zum nächsten Versuch, dann Rückfallkette. Nie schwarz.
 - **Überblendung:** Lampen mit eigener Überblendung bekommen die Zielfarbe mit Überblendzeit (höchstens bis zum nächsten Takt). Lampen ohne Überblendung wechseln direkt; die Einrichtung zeigt, welche das sind.
 - Helligkeit kommt nie aus dem Bild, sondern aus der Tagesphase (§4.3). Bestehende Gates, Prioritäten und manuelle Ausnahmen bleiben unverändert.
 
@@ -427,7 +427,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 
 ## 13. Abnahme (Rahmen)
 1. Prisma-Bedarfsliste vollständig vorhanden und geprüft (G2).
-2. Einrichtungsmodus: ohne Abschluss keine Logik und keine **automatischen** Aktionen; ausdrücklich ausgelöste Testaktionen nur über den sicheren Sendeweg mit Hoheit, nach Deaktivieren der alten Schreiber, mit Herkunft „Luma-Test“ (R24).
+2. Einrichtungsmodus: ohne Abschluss keine Logik und keine **automatischen** Aktionen; ausdrücklich ausgelöste Testaktionen nur über den sicheren Sendeweg mit Hoheit, nach Deaktivieren der alten Schreiber. Alle echten Luma-Aktionen, auch Tests, laufen unter **derselben** Plugin-Erzeugerkennung; „Luma-Test“ ist nur eine interne Kennzeichnung im Kaleido-Journal (R24, R37).
 3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests nach der Übernahmematrix (§10) laufen gegen Luma. Replay berücksichtigt Eingänge, Konfigurationsstand, Ausgangszustand, Fristen und Rückmeldungen (K4); Bild-/Farbwerte, Reihenfolge, Fristen, manuelle Ausnahmen und Timer sind im Replay reproduzierbar.
 4. Gegenbeispiele: Simulation verändert keine echte Frist; Abbruch während eines Farbablaufs führt zu neuer echter Auswertung; Neustart mit gespeicherter manueller Ausnahme spielt keinen alten Befehl ab.
 5. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
@@ -466,7 +466,7 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S19 | Zocken auf der PS5 | Quellen-Standard bzw. Titel: Standard, Theater-Mode, Ordner X oder Immersiv | ✓ |
 | S20 | Unbekanntes neues Spiel | erbt den Quellen-Standard; Immersiv mit Standard-Bildrand | ✓ |
 | S21 | **Live-Referenz 14.12.2026** (trüber Winternachmittag): Raum 20 lx gültig, außen 255 lx („bright“), zuhause, wach, keine Ausnahme | Raum dunkel (<40 lx) → Licht der Tagesphase an. Die Außenhelligkeit allein darf bei gültigem Raumwert nie sperren. Die alte Light Policy hat hier fälschlich gesperrt (Rückfall-Außenschwelle). Regressionstest; dazu Gegenfall: Raumwert fehlt/ungültig → Außen-Rückfall greift | ✓ |
-| S22 | Abends Netflix auf „Immersiv“, das Live-Bild kommt schwarz oder farblos an (Vermutung: Kopierschutz) | Rückfall auf das Cover des laufenden Titels, sonst Jahreszeit-Ordner; sichtbar in der Warum-Ansicht | ✓ (Ob das Live-Bild bei Netflix schwarz ist, ist ungeprüft) |
+| S22 | Abends Netflix auf „Immersiv“, das Live-Bild kommt zweimal in Folge schwarz an (Vermutung: Kopierschutz) | Erstes Schwarz: letzte Farben halten; zweites Schwarz: Rückfall auf das Cover des laufenden Titels, sonst Jahreszeit-Ordner; sichtbar in der Warum-Ansicht | ✓ (Ob das Live-Bild bei Netflix schwarz ist, ist ungeprüft) |
 | S23 | Herbstabend, nur Musik läuft, kein Fernseher | Herbst-Ordner als Diashow (z. B. 15 s je Bild, weich überblendet), Helligkeit aus der Tagesphase | ✓ |
 | S24 | Herbst-Ordner ist beschädigt oder gelöscht | Läuft ein Film oder Spiel: dessen Cover; bei Musik oder ohne Medium: Standardbild. Die Wohnung bleibt nicht dunkel | ✓ |
 
@@ -499,8 +499,34 @@ Verhaltensentscheidungen Benni: R2, R5, R13, R16. Alles andere sind technische F
 - **R21 Gates für Screen Harmony (L5):** Fachlich entschieden; technisch offen und Voraussetzung: Traber-Fähigkeit und geschützter Abruf (Prisma #274), Bildbedarf und Farbeingang im Kaleido-SDK (#11), Bildaufbereitung außerhalb des Fachkerns, PC-Pfad mit denselben Messbereichen und nur Farbwerten. #57 §13 ist verbindliche Abnahmegrundlage.
 - **R22 Takt und Frische:** Je Quelle höchstens ein laufender Abruf; Sitzungs- und Profilkennung, absolute Frist; Halten nur in derselben Sitzung bis zum nächsten regulären Versuch; bei Quellenwechsel, Widerruf oder Neustart sofort verwerfen; kein Nachholen, keine Wiederholschleife. „Bild holen“ schaltet keine Lampe; Replay löst nie eine Aufnahme aus. Stufentest-Werte sind Ziele, Gates nur für Stabilität.
 - **R23 Übergänge:** Lampen ohne eigene Überblendung wechseln bei allen Bildquellen direkt (in der Einrichtung gekennzeichnet). Überblendzeit höchstens bis zum nächsten Takt. Ein neuer, höherrangiger Sollzustand beendet einen laufenden Übergang; keine nachlaufenden Zwischenbefehle.
-- **R24:** siehe §13 Nr. 2. Echte Testaktionen werden mit Herkunft „Luma-Test“ angemeldet und nie als Abend aufgezeichnet.
+- **R24:** siehe §13 Nr. 2. Echte Testaktionen laufen unter der normalen Luma-Erzeugerkennung, sind intern als „Luma-Test“ gekennzeichnet und werden nie als Abend aufgezeichnet.
 - **R25:** siehe E8, E12, E13, E15. Eigentümer: Mess- und Wahrheitsparameter sowie Anlassdefinitionen in Prisma; Lichtwahl, Lichtfristen und Gestaltung in Luma.
 - **R26:** siehe §13 Nr. 6.
 - **R27:** siehe Übernahmematrix §10.
+
+### 15.1 Runde 2 ([#71](https://github.com/levtos/benni_light_policy/issues/71), 15.12.2026)
+
+- **R28 Schnelles Gehen ≠ wirklich weg:** Die Türregel (Prisma #278) liefert „Wohnung verlassen“. Darauf reagieren nur Nachleuchten, Ende des Arbeitslichts und Ende der Raumtaster-Überstimmung. **Manuelle Lampenausnahmen** werden erst bei bestätigtem „wirklich weg“ (Ortsklassifikation) zurückgesetzt, nie auf die schnelle Meldung hin. Wird aus „gegangen“ später „bei Eltern“, bleiben sie erhalten.
+- **R29 Ereignisse ohne Verlust:** Tasterereignisse und Flur-Bewegungsflanken kommen über einen **geordneten Ereignisweg** (Prisma: begrenzte Ereignisfolge mit Cursor, #281; Kaleido: Ereigniseingang ohne „neuester gewinnt“, #11). Im laufenden Betrieb werden alle noch gültigen Ereignisse ausgewertet; nach Neustart/Resync werden alte nicht nachgespielt. Gate vor der Bauphase Bedienung.
+- **R30 Taster-Aus im Fachzustand:** Ein bestätigter Raumtaster-Befehl erzeugt die Überstimmung bzw. die Aus-Ausnahme **direkt im Luma-Fachzustand**, bevor der Sollzustand berechnet wird. Prismas Herkunft bleibt wahrheitsgemäß „automatisch“. Ein aktives Arbeitslicht schaltet den so ausgeschalteten Bereich nicht wieder ein.
+- **R31 Bedienweg:** Arbeitslicht-Knopf und Partytag sind **HA-Helfer**, die Prisma als Eingang liest und zur Wahrheit macht (#283, #280). Luma liest nur den bestätigten Zustand; kein Schreibweg Plugin → Prisma, keine zweite Wahrheit. Umschalter und „Merken“ sind Luma-intern und werden in der Luma-Oberfläche (Kaleido, auch am iPhone/Tablet) bedient.
+- **R32 Simulationsrahmen:** Prisma (#282) liefert: abwesend oder bei Eltern, Betriebstag und **Zeitpunkt des Dunkelwerdens** dieses Abends; der Rahmen schneidet das aufgezeichnete Ende nicht ab, spätestens endet er mit Beginn „Frühmorgen“ (nie morgens). Luma speichert Abendwahl und Zeitbezug für den laufenden Abend; Neustart oder späterer Einstieg wählen keinen neuen Abend.
+- **R33 Cover:** eigener Teilvertrag in Prisma #273 (siehe E16). Platzhalter oder Logo zählen nicht als Cover; dann greift die Rückfallkette. Ein verspätetes Cover gilt nur für dieselbe Sitzung. Keine Bildbytes, Adressen oder Klartexttitel im Fachkern oder Journal. Gate vor der Bauphase Bildordner.
+- **R34 Bildordner-Speicher:** Kaleido braucht einen **Asset-Pfad für Plugins**: lokaler Import (atomar, validiert, Revisionen), Aufbereitung außerhalb des Fachkerns, Sicherung und Wiederherstellung. Der Fachkern bekommt nur versionierte Farbfolgen; die Konfiguration verweist auf Ordner-Revisionen. Neuberechnung bei geändertem Messbereich oder Geräteprofil. Gate vor der Bauphase Bildordner (Kaleido #14).
+- **R35:** siehe §9 Ausfall und S22.
+- **R36 Laufende Überblendung:** Je Lampe und Ziel merkt sich Luma die laufende Ausführung (Zielgeneration, erwartetes Ende der Überblendung, Toleranz). Ein gleicher Wunsch während der Überblendung sendet nichts; ein neuer Wunsch darf ablösen. Erst nach dem Ende und mit frischem Ist wird über einen begrenzten Wiederholversuch entschieden. Nie gegen eine manuelle Ausnahme.
+- **R37:** siehe §13 Nr. 2 (eine Erzeugerkennung, „Luma-Test“ nur intern).
+- **R38 Gates je Bauphase (vorläufig, für den Umsetzungsplan):**
+
+| Bauphase | Voraussetzung | Eigentümer |
+|---|---|---|
+| Gerüst | Plugin-Readiness [kaleido#11–#14](https://github.com/levtos/kaleido/issues/11) | Kaleido |
+| Kernlicht | Tagesphase M9.2 #266; Raum dunkel #275; Lichtgruppen #276; Ist, Herkunft, Fähigkeiten **und K8-Bindung** (Steuerziel, Ist und Herkunft auf derselben Ressource, atomar beim Wechsel) #277 | Prisma, Kaleido (K8) |
+| Bedienung | Ereignisweg #281 + Kaleido-Ereigniseingang (R29); Flur/Tür #278; Arbeitslicht/Homeoffice #283 mit HA-Helfern (R31) | Prisma, Kaleido |
+| Medien | pausiert #279; führendes Gerät, Sitzung, Titelschlüssel #285 | Prisma |
+| Bildordner und Anlässe | Anlässe #280; Cover-Teilvertrag #273; Asset-Pfad (R34) | Prisma, Kaleido |
+| Screen Harmony | Bild vom TV #274 (inkl. Traber); Bildbedarf und Farbeingang im SDK #11 | Prisma, Kaleido |
+| Wecken, Simulation | Simulationsrahmen #282 | Prisma |
+
+E12 entfällt (Titelschlüssel genügt), E13 ist kein Gate für Luma 1.0. Sammelstand in [Prisma#284](https://github.com/levtos/prisma/issues/284).
 
