@@ -89,7 +89,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen; lief im Bestand laut HA-Historie durchaus (Modus `presence_sim`, 28 Zeiträume in 4 Wochen bis 15.12.) |
 | E12 | Referenz Lichtquelle/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
 | E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
-| E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
+| E14 | Bildschirm-Aufnahme (Screen Harmony, Pflicht für Luma) und stabiler Titel-/Spielschlüssel | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
 | E15 | Aktivität (Private Time, Homeoffice, Arbeitslicht, Freizeit/Leerlauf, Gaming) | Prio 2c, 4–5 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
 | E16 | Cover des laufenden Mediums (TV, PC, PlayStation, Musik) | Rückfall-Lichtquelle (§4.3) | geplante Cover-Bibliothek in Prisma; Stand ungeprüft |
 
@@ -114,7 +114,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | E11 Simulation | 🟡 | `simulation.state` vorhanden, aber **„bei Eltern“ → inaktiv** (widerspricht O14 = C) und nur abends/spätabends; anpassen |
 | E12 Quellen-Referenz | ❌ | Prisma#259 offen |
 | E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
-| E14 Bildschirmbild | ❌ | Prisma#274 offen (BEDINGT) |
+| E14 Bildschirmbild | ❌ | Prisma#274 offen (Pflicht, Voraussetzung für L5) |
 | E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Arbeitslicht fehlen als Prisma-Wahrheit. Beide bleiben (Benni 15.12.); Arbeitslicht per Taster lang oder Knopf (§5.1) |
 | E16 Cover | ❓ | nicht geprüft (Abgleich vom 14.12. kannte diesen Bedarf noch nicht) |
 | Flur-Bewegung | ❌ | keine eigene Vorlage für Bewegung (nur innerhalb der Anwesenheit); für Flurlicht, Nachtweg und Etagentür nötig |
@@ -145,7 +145,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 ### 4.3 Lichtquellen und Bildordner (SOLL, Benni 15.12., ersetzt die Farbpaletten)
 - **Ein Begriff statt Paletten:** Farbiges Licht holt seine Farben immer aus einem **Bild**. Dahinter steckt dieselbe Rechenkette wie bei Screen Harmony (§9): Bild rein, je Lampe ein Messbereich, Farbe raus.
 - **Arten von Lichtquellen:**
-  - **live**: Fernsehbild, PC-Bildschirm, eventuell Wand-Dashboard (§9, BEDINGT).
+  - **live**: Fernsehbild, PC-Bildschirm, eventuell Wand-Dashboard (Screen Harmony, §9).
   - **Bildordner**: nummerierte Einzelbilder (1, 2, 3 …), Diashow in fester Reihenfolge und in Schleife. Wechselintervall und Überblendung am Ordner einstellbar (Startwert 15 s, weich überblendet, nie hart). Ein Ordner mit **einem** Bild ist ein fester Look und ersetzt die frühere feste Palette.
   - **Cover** des laufenden Mediums (E16): ein Einzelbild, z. B. das Spielcover von der PlayStation.
 - **Helligkeit kommt nie aus dem Bild**, sondern aus den Luma-Regeln (Tagesphase, Raum dunkel). Das Bild liefert nur die Farben (Benni 15.12.).
@@ -334,26 +334,32 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ---
 
-## 9. Screen Harmony – bedingte Erweiterung (BEDINGT, SH)
+## 9. Screen Harmony – Kern (SOLL, Benni 15.12.)
 
-Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. **Seit 15.12. ist die Rechenkette von Screen Harmony der Kern aller Farben (§4.3).** BEDINGT bleibt nur das **Live-Abgreifen** (Fernseher, PC, Dashboard). Bildordner und Cover brauchen keine Bildschirmaufnahme und gehören zum Grundumfang. Volle Details und offene Punkte in [#57](https://github.com/levtos/benni_light_policy/issues/57).
+Atmosphäre des Bildschirms als Lichtquelle, kein Ambilight. Screen Harmony ist **Kernbestandteil von Luma**, kein Vorbehalt und keine spätere Erweiterung: Seine Rechenkette (Bild rein, je Lampe ein Messbereich, Farbe raus) erzeugt **alle** Farben, für Bildordner, Cover und Live-Bild gleichermaßen (§4.3). Es ersetzt die Farbpaletten und trägt Immersiv und den Umschalter (§5.1). Ausführlicher Stand und Audit in [#57](https://github.com/levtos/benni_light_policy/issues/57).
 
-**SOLL:**
-- Ein Einzelbild je Intervall vom LG C4. **Vorschlagswerte**, erst durch die technische Abnahme zu bestätigen: 30 s Intervall, 5 s Übergang, 60 s als mögliche Rückfalloption (kein beschlossener 30-s-Betrieb, kein Pflicht-Rückfall).
-- Nur **Farben** aus dem Bild; Helligkeit bleibt bei der Tagesphase. Ausgabe heute: nur über Katalogfarben, Geräteprofile und Sendeweg, keine rohen RGB-Werte. Ob Bildfarben stattdessen direkt (nur an den Farbraum der Lampe angepasst) gesendet werden, damit Übergänge stufenlos sind, ist offen (O23).
-- **PC als Live-Quelle** (Benni 15.12.): technisch belegt, z. B. Bildschirm-Abgriff unter Windows 10/11 per DirectX (HyperHDR). Übertragen werden nur Farben, kein Bild wird gespeichert.
-- Räumliche Verteilung auf frei positionierte Leuchten (Referenzraum mit fünf Leuchten).
-- Bildrand **je Spiel** ausblendbar (je Seite, gespeichert als Anteil); Standard bei unbekanntem Spiel.
-- Medienübergreifend gedacht (auch Filme/Serien). Eingeschaltet wird es über die vierte Wahl **„Immersiv“** je Quelle oder Titel, mit Vererbung wie in §5.3 (Benni 13.12.).
-- **Intervall je Titel** (Benni 13.12.): Das Bildintervall ist Teil des „Immersiv“-Profils und je Quelle/Titel einstellbar (z. B. ruhiges Spiel 30 s, Actionspiel 5–10 s). Die **untere Grenze** wird erst per Stufentest festgelegt (30 → 10 → 5 → 1 s, je Stufe über längere Zeit), gemessen werden Erfolgsquote, Antwortzeit des Fernsehers (steigt sie, ist das ein Überlastzeichen), sichtbare Ruckler und die Zahl der Lampenbefehle. Engpass sind bei kurzen Intervallen eher die Lampen als der Fernseher: Hue empfiehlt grob höchstens ~10 Befehle/s für Einzellampen; 7 Lampen im 1-s-Takt lägen nahe daran, im 5-s-Takt deutlich darunter. Upstream-Messung (Glowcast, LG G3 mit gleicher Firmware): ca. 1 Bild/s über 55 min ohne berichtete Probleme, am C4 nicht gemessen.
-- **Bildrand je Titel** (Benni 13.12., präzisiert #57): Alle vier Seiten sind **einzeln** einstellbar, in 1-cm-Schritten von **3 cm (Standard) bis 20 cm**. Eine Kopplung „alle Seiten gleich“ ist nur Bedienhilfe. Grund: Anzeigen wie Lebens-, Mana- oder Ausdauerbalken sitzen je Spiel an anderen Stellen. Gespeichert wird intern als Anteil der Bildfläche (#57 §13).
-- **Messbereiche je Lampe je Titel verschiebbar** (Wunsch Benni 13.12.): Liegt z. B. eine farbige Fähigkeitsanzeige genau dort, wo eine Lampe ihre Farbe herholt, muss sich dieser Bereich für diesen Titel verschieben lassen. Wie viele Lampen mitmachen (Wohnzimmer 5, mit Schlafzimmer 7), folgt aus den freigegebenen Lichtgruppen. Die Form der Darstellung (Kreis mit Punkten oder Rechteck) ist offen (O13).
-- **Einstellen am echten Bild** (Benni 13.12.): In den Einstellungen zu „Immersiv“ gibt es einen Knopf **„Bild holen“**. Er holt ein aktuelles Fernsehbild und zeigt es in der Luma-Oberfläche; darauf werden Bildrand und Messbereiche eingestellt, statt zu raten. Die Seite muss auch am iPhone bedienbar sein (Benni steht dabei vor dem Fernseher). Das Bild ist nur flüchtig zur Anzeige da: nicht gespeichert, nicht im Journal, nicht im Repo. Es ist ein ausdrücklich ausgelöster Einzelabruf und kein Freibrief für Aufnahmen bei bloß geöffneter Seite (#57 §13). Prisma #274 muss diesen Einzelabruf auf Knopfdruck tragen.
-- **Wer was hat:** Prisma liefert das Bild und einen stabilen Titel-/Spielschlüssel. Bildrand, Messbereiche und alle Spielprofile sind Gestaltung und gehören **Luma** (Konfiguration im Plugin, verknüpft über den Prisma-Titelschlüssel).
-- Bestehende Gates, Prioritäten, manuelle Ausnahmen bleiben unverändert.
-- Keine neue Hardware, keine Bildhistorie, keine privaten Bilder in Repo/Journal.
+**Nachweis:** Einzelbilder vom LG C4 sind auf dem Zielgerät belegt (Apple-TV-Oberfläche, Netflix, Disney+, PS5-Spiel; #57 §§10–11). Damit ist die frühere Einstufung „BEDINGT“ aus dem Audit vom 13.12. überholt. Der Dauerbetrieb (30-s-Takt über längere Zeit, HDR) wird in der Luma-Abnahme gemessen, nicht vorab als Bedingung. Govee- und PS5-Alternativen werden nicht weiterverfolgt; keine neue Hardware.
 
-**Stand:** Einzelbilder belegt (Apple-TV-Oberfläche, Netflix, Disney+, PS5). 30-s-Dauerbetrieb, HDR, Prisma-Vertrag (#274), Kaleido-SDK-Erweiterung (Bildbedarf + Evidenzeingang) und stabiler Spielschlüssel fehlen. **Das Live-Abgreifen erst nach diesen Gates bauen**; Bildordner, Cover und das übrige Luma hängen nicht daran.
+**Voraussetzungen (Bauabhängigkeit, kein Vorbehalt):**
+- **Prisma #274:** Einzelbild vom Fernseher auf Anforderung (ein Abruf je Takt, nur wenn Luma ihn braucht), geschützter Antwortweg, **stabiler Titel-/Spielschlüssel** je Quelle (zwei Spiele derselben Klasse brauchen getrennte Profile). Prisma ist einziger Bildlieferant je Fernseher.
+- **Kaleido-SDK:** Ein Plugin muss Bildbedarf melden und normalisierte Farbwerte als Eingang erhalten können (heute erlaubt das SDK nur Prisma-Eingänge). Gemeldet bei Kaleido #11.
+
+**Bildaufnahme (live):**
+- Ein Einzelbild je Takt. Takt je Quelle/Titel einstellbar (Teil der Wahl *Immersiv*), **Startwert 30 s**, 5 s Überblendung. Die untere Grenze ergibt der Stufentest in der Abnahme (30 → 10 → 5 → 1 s; gemessen: Erfolgsquote, Antwortzeit des Fernsehers, Ruckler, Zahl der Lampenbefehle; Engpass sind eher die Lampen, Richtwert Hue ~10 Befehle/s).
+- **PC als Live-Quelle:** Bildschirm-Abgriff unter Windows (z. B. HyperHDR). Übertragen werden nur Farben.
+- Bild nur im Arbeitsspeicher; nach dem Auslesen sofort verworfen. Kein Bild, keine Bildadresse, kein Klartexttitel in Journal, Replay, Repo oder Supportdaten. Ins Journal gehen nur die ausgelesenen Farben.
+- Bildaufnahme nur, wenn Luma sie wirklich braucht (laufende Wiedergabe, Wahl Immersiv, Licht freigegeben). Eine geöffnete Einstellungsseite allein löst nie eine Aufnahme aus.
+
+**Vom Bild zur Lampe (technische Festlegungen Claude 15.12., Abnahme prüft):**
+- **Messbereiche sind Rechtecke**, einer je mitmachender Lampe. Startlage ergibt sich aus der Lage der Lampe zum Fernseher (links, rechts, oben, unten). Lampen ohne eigenen Bereich (z. B. Schlafbereich, wenn er mit freigegeben ist) bekommen die **Durchschnittsfarbe des ganzen Bildes**. Wie viele Lampen mitmachen (5 oder 7), folgt aus den freigegebenen Lichtgruppen (O13).
+- **Bildrand je Titel:** vier Seiten einzeln, 1-cm-Schritte, 3 cm Standard bis 20 cm, gespeichert als Anteil der Bildfläche (Rechenweg #57 §13). Erst Rand abschneiden, dann verkleinern (Analyse höchstens 480 × 270).
+- **Messbereiche je Titel verschiebbar**, eingestellt am echten Bild über den Knopf **„Bild holen“** (Einzelabruf auf Knopfdruck, nur zur Anzeige, nicht gespeichert; auch am iPhone bedienbar).
+- **Farben direkt senden** (O23): Die Bildfarbe wird an Farbraum und Geräteprofil der Lampe angepasst und direkt gesendet, nicht auf den Katalog gerundet. So sind Übergänge stufenlos. Der Farbkatalog bleibt für Farbtest, Profilkorrektur und Farbsperren: Liegt eine Bildfarbe bei einer gesperrten Katalogfarbe, wird die nächste erlaubte genommen. Zwischenfarben beim Überblenden erzeugt die Lampe selbst.
+- **Zu wenig Farben** (O10): Liefert ein Bild weniger brauchbare Farben als Lampen, werden zuerst Nuancen der vorhandenen Farben genommen, erst dann wird eine Farbe wiederholt. Fast farblose Bereiche (Grau, Weiß, Silber) ergeben das **Weiß der Tagesphase** (Kelvin), kein Grau.
+- **Dunkle Szene ≠ Ausfall:** Eine dunkle Filmszene ergibt dunkle Farben in normaler Helligkeit der Tagesphase. Ein leeres, schwarzes, veraltetes oder fehlerhaftes Bild ist ein Ausfall.
+- **Ausfall:** Die letzten gültigen Farben bleiben höchstens bis zum nächsten regulären Versuch. Klappt der auch nicht, greift die Rückfallkette aus §4.3 (Cover → Anlass-/Jahreszeit-Ordner → Standardbild). Nie schwarz.
+- **Überblendung:** Lampen mit eigener Überblendung bekommen die Zielfarbe mit Überblendzeit (höchstens bis zum nächsten Takt). Lampen ohne Überblendung wechseln direkt; die Einrichtung zeigt, welche das sind.
+- Helligkeit kommt nie aus dem Bild, sondern aus der Tagesphase (§4.3). Bestehende Gates, Prioritäten und manuelle Ausnahmen bleiben unverändert.
 
 ---
 
@@ -387,7 +393,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O4 | Waking × Startup-Frische: erster Plan nach HA-Start wartet auf Lux, obwohl Waking Lux ignoriert | technisch |
 | O5 | ~~Prisma-Bedarfsliste prüfen~~ **erledigt 14.12.** (§3.1); offen bleibt der Abgleich mit den live eingerichteten Verträgen | teilweise |
 | O6 | Liefert eine PS5-Sitzung das TV-Signal (#46); positive PS5-Abnahme | BELEG |
-| O7 | Screen Harmony: alle offenen Punkte aus #57 §13 | BEDINGT |
+| O7 | ~~Screen Harmony: offene Punkte aus #57 §13~~ **erledigt 15.12.:** Screen Harmony ist Kern (§9); technische Punkte festgelegt, Dauerbetrieb wird in der Abnahme gemessen | erledigt |
 | O8 | Repo, Paketname und Version des Luma-Plugins | technisch, beim ersten Auftrag |
 | O9 | ~~Screen Harmony einschalten~~ **entschieden 13.12.: A**, vierte Wahl „Immersiv“ je Quelle/Titel (§5.3, §9) | erledigt |
 | O14 | ~~Bei Eltern~~ **entschieden 13.12.: C** (Anwesenheitssimulation auch bei Eltern, §5.6) | erledigt |
@@ -398,11 +404,11 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O19 | **Komfortkurve aus Messreihe** (Benni 14.12.): Vergleichsmessungen „zu dunkel / zu hell / passt“ sammeln, getrennt nach Tagesphase, Innen-/Außenwert und Lichtzustand, um An-/Aus-Schwellen empirisch festzulegen. Erste Werte 14.12.: außen 255 lx / innen 20 lx bei Licht aus = zu dunkel; Licht ging bei 214 lx außen an, innen danach 28 lx (eigener Lampenbeitrag am Sensor nur ~8 lx, für die Einmessung §7.1 beachten). Kein Lernalgorithmus beschlossen | Messreihe läuft |
 | O20 | **Standort des Wohnzimmer-Lux-Sensors** (Benni 14.12.): steht heute direkt neben dem Fernseher, gedacht für Blendung auf dem TV (Rollo), nicht für „wie hell ist der Raum“. Für E2 braucht es einen Platz, der den Raum vertritt (keine direkte Sonne, nicht unter einer Lampe, etwa auf Sitzhöhe). Optionen: umsetzen oder zweiter Sensor. Dank Prisma-Zuordnung (Symlink-Prinzip) ohne Codeänderung tauschbar. Messreihe O19 erst nach der Entscheidung. **Kandidat 14.12.:** Lichtsensor des Wandtablets (Android-Umgebungslichtsensor über die Companion-App). Erste Auswertung 12.–14.12. (Stundenmittel): grauer Tag Tablet ~3–6 lx / Wohnzimmersensor ~23–29 lx, Abend mit Lampen ~4–9 / ~13–20 lx. Das Tablet sieht anteilig mehr Lampenlicht und weniger Fenster, also eher den Raum; die Skala ist aber eine andere (eigene Schwellen nötig, nicht mitteln) und das Signal springt (0/1 alle paar Sekunden, Glättung in Prisma). Vorschlag: Tablet als Hauptsensor erproben, Wohnzimmersensor als Rückfall; welcher besser zu „zu dunkel“ passt, entscheidet die Messreihe O19. **Richtung Benni 14.12.:** Tablet (hängt gegenüber dem Fenster) als Hauptsensor, Wohnzimmersensor ggf. umgesetzt als Rückfall. Rollostand ist **kein** eigener Eingang für Luma: Ein heruntergefahrenes Rollo macht den Raum dunkler, das misst der Sensor direkt (Wirkungskopplung Rollo → Licht bleibt bewusst zurückgestellt, KA P0.2f) | Richtung steht, Messreihe bestätigt |
 | O21 | ~~Etagentür~~ **entschieden 14.12.** (Regel in §3 E7; Umsetzung in Prisma) | erledigt |
-| O13 | Screen Harmony: Modell der Messbereiche (Kreis mit Punkten oder Rechteck), Verhältnis zur freien Lampenposition im Raum, Verhalten bei 5 vs. 7 Lampen | offen, beim Ausarbeiten von Screen Harmony |
-| O10 | Zu wenig passende Farben für die Zahl der Lampen (z. B. durch Farbsperren): Farbe wiederholen oder Nuancen nehmen; langfristige Gewichtung; Startwerte inkl. Neutralfarben (Grau/Silber) | technisch mit Standardwert, Benni bei Bedarf |
+| O13 | ~~Modell der Messbereiche~~ **festgelegt 15.12.:** Rechtecke je Lampe, Startlage nach Lampenlage, Lampen ohne Bereich nehmen den Bilddurchschnitt (§9) | erledigt |
+| O10 | ~~Zu wenig passende Farben~~ **festgelegt 15.12.:** erst Nuancen, dann Wiederholung; fast farblose Bereiche ergeben das Weiß der Tagesphase (§9) | erledigt |
 | O11 | Qualitätsmatrix je Eingang und Regel (§3) | BELEG |
 | O22 | ~~Party: Ordner oder Cover~~ **entschieden 15.12.:** Party ist ein von Hand gesetzter Anlass mit eigenem Party-Ordner. Musik-Cover werden nie als Lichtquelle genutzt, Rückfall ist das (austauschbare) Standardbild (§4.3). | erledigt |
-| O23 | **Katalog-Rundung:** Bildfarben auf Katalogfarben runden (heutige Regel, §9) oder direkt senden und nur an den Farbraum der Lampe anpassen (stufenlose Übergänge)? Größe des Grundfarbenkatalogs je Hersteller (Benni: evtl. 128/256). | technisch, per Test |
+| O23 | ~~Katalog-Rundung~~ **festgelegt 15.12.:** Bildfarben direkt senden (an Lampe und Profil angepasst), Katalog für Farbtest, Korrektur und Farbsperren (§9) | erledigt |
 | O24 | ~~Helligkeit stufenlos ergänzen~~ **entschieden 15.12.: spätere Ausbaustufe.** Erster Bau mit Schalter-Logik (40/90 lx, §5.2). Später gibt die Tagesphase eine Ziel-Helligkeit vor, und die Lampen füllen nur auf, was das Tageslicht nicht schafft. Gerechnet wird dabei **immer mit dem Tageslichtanteil**, das eigene Lampenlicht fließt nicht ein (Benni 15.12.; sonst regeln sich die Lampen über ihr eigenes Licht selbst herunter). Umstieg erst, wenn die Messreihe (O19/O20) einen tauglichen Sensor bestätigt. | Ausbaustufe |
 | O25 | **Idee Claude 15.12.: Kelvin als Kurve** mit 3–4 Stützwerten statt zwölf Stufen, gleitend über den Tag. Für Benni nicht kritisch. | Idee, später |
 | O26 | ~~Vorrang zweier Anlässe~~ **entschieden 15.12.:** einstellbare und erweiterbare Rangliste in den Luma-Einstellungen; ab Werk einzelne Tage > besondere Zeiträume > Jahreszeiten (§4.3) | erledigt |
@@ -418,7 +424,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 3. Replay-Tests je Regel aus §5 mit synthetischen Eingängen; Bestandstests aus Light Policy und Scene Presets laufen gegen Luma. Replay berücksichtigt Eingänge, Konfigurationsstand, Ausgangszustand, Fristen und Rückmeldungen (K4); Smart Shuffle und Timer sind im Replay reproduzierbar.
 4. Gegenbeispiele: Simulation verändert keine echte Frist; Abbruch während eines Farbablaufs führt zu neuer echter Auswertung; Neustart mit gespeicherter manueller Ausnahme spielt keinen alten Befehl ab.
 5. Simulation: jede Regel einmal live auslösbar (Nacht, Raum dunkel, Kino, Gaming, Sleep, Waking, Taster).
-6. Big-Bang-Umstieg und Rückweg auf die alte Light Policy funktionieren (K3, V1).
+6. **Einführung (Benni 15.12.):** Luma wird erst veröffentlicht, wenn **alle** Bauphasen fertig sind; die Phasen werden per CI und Replay geprüft, nicht einzeln live. Live-Test: Die Integration Light Policy wird **deaktiviert, bleibt aber installiert**; dann wird Luma installiert. Schlägt der Test fehl, wird das Plugin entfernt und die Light Policy wieder aktiviert. Danach höchstens eine Reparaturschleife und ein neuer Test. Das alles läuft als **Beta**; erst danach folgt ein Release, dem höchstens zwei bis drei Korrekturpakete folgen. Danach muss die Logik stehen.
 7. Bekannte Bestandsfehler (§10) behoben.
 8. Kaleido- und Prisma-MCP-Diagnose vor dem ersten Live-Test verfügbar (KA K22).
 
