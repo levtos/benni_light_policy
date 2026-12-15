@@ -90,7 +90,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E12 | Referenz Lichtquelle/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
 | E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
 | E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
-| E15 | Aktivität (Private Time, Homeoffice, Haushalt, Freizeit/Leerlauf, Gaming) | Prio 4–6 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
+| E15 | Aktivität (Private Time, Homeoffice, Arbeitslicht, Freizeit/Leerlauf, Gaming) | Prio 2c, 4–5 und 8 | Bestand; kanonischer Vertrag je Regel BELEG (CG Delta 3) |
 | E16 | Cover des laufenden Mediums (TV, PC, PlayStation, Musik) | Rückfall-Lichtquelle (§4.3) | geplante Cover-Bibliothek in Prisma; Stand ungeprüft |
 
 **Qualität je Eingang (BELEG, CG Delta 3):** Vor dem Bau wird je verwendeter Eingabe und Regel festgehalten, was bei gültig, gehalten, unbekannt, nicht anwendbar und veraltet passiert. Luma rechnet Frische und Qualität nicht selbst nach, es nimmt Prismas Bewertung.
@@ -115,7 +115,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | E12 Quellen-Referenz | ❌ | Prisma#259 offen |
 | E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
 | E14 Bildschirmbild | ❌ | Prisma#274 offen (BEDINGT) |
-| E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Haushalt fehlen als Prisma-Wahrheit. Beide bleiben (Benni 15.12.), Haushalt braucht einen Knopf (§5.1) |
+| E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Arbeitslicht fehlen als Prisma-Wahrheit. Beide bleiben (Benni 15.12.); Arbeitslicht per Taster lang oder Knopf (§5.1) |
 | E16 Cover | ❓ | nicht geprüft (Abgleich vom 14.12. kannte diesen Bedarf noch nicht) |
 | Flur-Bewegung | ❌ | keine eigene Vorlage für Bewegung (nur innerhalb der Anwesenheit); für Flurlicht, Nachtweg und Etagentür nötig |
 
@@ -192,15 +192,14 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 2b | Waking (bis 255, **auch bei hellem Raum**: Das Licht soll wecken; Benni 15.12.) |
 | 2c | Raumtaster „an“ und Arbeitslicht: ein bewusster Tastendruck schlägt die Automatik, auch Theater-Mode und „Raum nicht dunkel“ |
 | 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
-| 4–6 | Private Time, Homeoffice, Haushalt (alle drei bleiben, Benni 15.12.) |
+| 4–5 | Private Time, Homeoffice (beide bleiben, Benni 15.12.; Haushalt ist im Arbeitslicht aufgegangen, Prio 2c) |
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
 | 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
 | 13 | Tagesphase mit Anlass- bzw. Jahreszeit-Ordner (Endpunkt) |
 
-- **Homeoffice und Haushalt bleiben** (Benni 15.12.), auch wenn sie gerade selten greifen. Ein späteres Neubauen wäre teurer als eine ruhende Regel.
-  - **Homeoffice:** Prisma-Wahrheit wie im Bestand (Homeoffice-Signal, zuhause, Werktag). Licht wie im Bestand: Deckenlicht kühlweiß (Bestand 5000 K).
-  - **Haushalt:** Es gibt heute **keinen Knopf** dafür. Benni deaktiviert stattdessen die ganze Light Policy. Neu: ein **Haushalt-Knopf** (Wandtablet, iPhone, Dashboard), der eine Prisma-Wahrheit „Haushalt aktiv“ setzt. Luma zeigt dann das Licht der Tagesphase, unabhängig von Theater-Mode und Medien. Endet per Knopf, bei Sleep oder „wirklich weg“ und spätestens nach einer einstellbaren Höchstdauer (Startwert 3 h), damit er nicht vergessen hängen bleibt.
+- **Homeoffice bleibt** (Benni 15.12.), auch wenn es gerade selten greift. Ein späteres Neubauen wäre teurer als eine ruhende Regel. Prisma-Wahrheit wie im Bestand (Homeoffice-Signal, zuhause, Werktag); Licht wie im Bestand: Deckenlicht kühlweiß (Bestand 5000 K).
+- **Arbeitslicht (= früher „Haushalt“, Benni 15.12.):** ein Modus für Arbeit und Haushalt. Auslöser: Raumtaster „an“ lang **oder** Knopf (Wandtablet, iPhone, Dashboard); Prisma macht daraus eine Wahrheit „Arbeitslicht aktiv“. Licht: **Deckenlampe hell plus das Licht der Tagesphase**, unabhängig von Theater-Mode, Medien und Raum dunkel (Prio 2c). **Keine Höchstdauer:** endet per „aus“ bzw. Knopf, beim Schlafbeginn oder bei „wirklich weg“. Heute gibt es keinen Knopf; Benni deaktiviert stattdessen die ganze Light Policy.
 - **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Detailphasen, ab Werk erben die Detailphasen von ihrer Hauptphase (3–4–4–1, §5.0).
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
@@ -241,7 +240,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
     - **Rückweg:** Die nächste Bewegung im Flur (Rückkehr aus dem Bad) schaltet die Nachtweg-Lampen wieder an, für die Rückweg-Zeit (Standard 60 s, bei Bedarf 90 s), danach sanft aus. **Damit ist der Nachtweg beendet**; es brennt nichts nach, damit Benni schnell wieder einschläft (Benni 14.12., Loft, Weg ca. 3 m).
     - **Früheres Ende:** „aus“ beendet den Nachtweg sofort. Kommt nach „an“ gar keine Flurbewegung, gehen die Lampen nach dem Nachtlicht-Timer aus (Standard 3 min). Kommt nach dem Hinweg keine Rückweg-Bewegung, endet der Nachtweg still nach einer Höchstdauer (Standard 30 min), ohne dass dabei Licht brennt.
   - **„aus“ kurz:** Licht im Raum aus, setzt die Überstimmung zurück (manuelles Aus).
-  - **„an“ lang = Arbeitslicht:** Deckenlampe hell, hält Theater-Mode zurück. Benni 15.12.: Arbeitslicht und Haushaltslicht sind derselbe Modus (Zusammenführung mit dem Haushalt-Knopf in §5.1 offen, O29).
+  - **„an“ lang = Arbeitslicht:** Deckenlampe hell plus Licht der Tagesphase, hält Theater-Mode zurück. Arbeitslicht und Haushaltslicht sind derselbe Modus; auslösbar auch per Knopf (§5.1, Benni 15.12.).
   - **Ende der Überstimmung und des Arbeitslichts:** „aus“, Schlafbeginn und **„wirklich weg“** (Benni 15.12.), wie bei der manuellen Ausnahme. So brennt nach dem Gehen nichts weiter.
 - Räume mit nur Kelvin-Lampen ohne Automatik (z. B. Küche): Taster ist eine Luma-Eingabe, Luma liefert Kelvin-Definition + Helligkeit der Tagesphase.
 
@@ -399,7 +398,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O26 | ~~Vorrang zweier Anlässe~~ **entschieden 15.12.:** einstellbare und erweiterbare Rangliste in den Luma-Einstellungen; ab Werk einzelne Tage > besondere Zeiträume > Jahreszeiten (§4.3) | erledigt |
 | O27 | ~~Name des dynamischen Modus~~ **entschieden 15.12.: „Immersiv“** (früher „Dynamisch“), weil sich seit dem Ordner-Konzept auch die Diashow bewegt | erledigt |
 | O28 | Kelvin- und Helligkeits-Standardwerte unter der Gruppierung 3–4–4–1 prüfen (Frühmorgen erbt Morgen, frühe Nacht erbt Abend, §4.4) | Abnahme, Standardwert |
-| O29 | Arbeitslicht = Haushaltslicht (Benni 15.12.): ein Modus, auszulösen per Raumtaster „an“ lang **und** per Knopf (Wandtablet, iPhone, Dashboard). Offen: einheitlicher Name, Lichtbild (Deckenlampe hell und/oder Licht der Tagesphase), Höchstdauer ja/nein | Benni |
+| O29 | ~~Arbeitslicht = Haushaltslicht~~ **entschieden 15.12.:** ein Modus „Arbeitslicht“, Raumtaster lang oder Knopf, Deckenlampe hell plus Tagesphase, keine Höchstdauer (§5.1) | erledigt |
 
 ---
 
