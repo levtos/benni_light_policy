@@ -86,7 +86,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 | E8 | Medien: aktive Quelle, Sitzung, Titelklasse je Quelle, stabiler Spielschlüssel | Kino, Gaming, Screen Harmony | Titelklassen vorhanden; Spielschlüssel offen (SH §13) |
 | E9 | Anlass: Jahreszeit, Kalenderereignis | Ordnerwahl | Bestand (Kalender-Evidenz einmal, R-LIGHT-1) |
 | E10 | Raumtaster an/aus, kurz/lang | Überstimmung, Arbeitslicht | **ungeprüft**, ob als Prisma-Eingang vorhanden |
-| E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen, lief im Bestand nie (BELEG) |
+| E11 | Anwesenheitssimulation aktiv (Vertrag) | Prio 7 | P4-64 beschlossen; lief im Bestand laut HA-Historie durchaus (Modus `presence_sim`, 28 Zeiträume in 4 Wochen bis 15.12.) |
 | E12 | Referenz Lichtquelle/Kelvin-Definition (statt „Licht-Look“) | Katalogklasse, Titel → Quelle oder Ordner | [Prisma#259](https://github.com/levtos/prisma/issues/259) offen |
 | E13 | Wirkungsbeleg einer automatischen Aktion | Journal, Diagnose | [Prisma#263](https://github.com/levtos/prisma/issues/263) offen |
 | E14 | Bildschirm-Aufnahme (BEDINGT, nur Screen Harmony) | §9 | [Prisma#274](https://github.com/levtos/prisma/issues/274) offen |
@@ -115,7 +115,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | E12 Quellen-Referenz | ❌ | Prisma#259 offen |
 | E13 Wirkungsbeleg | ❌ | Prisma#263 offen |
 | E14 Bildschirmbild | ❌ | Prisma#274 offen (BEDINGT) |
-| E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Haushalt fehlen als Prisma-Wahrheit |
+| E15 Aktivität | 🟡 | `media.private_time` vorhanden; Homeoffice und Haushalt fehlen als Prisma-Wahrheit. Beide bleiben (Benni 15.12.), Haushalt braucht einen Knopf (§5.1) |
 | E16 Cover | ❓ | nicht geprüft (Abgleich vom 14.12. kannte diesen Bedarf noch nicht) |
 | Flur-Bewegung | ❌ | keine eigene Vorlage für Bewegung (nur innerhalb der Anwesenheit); für Flurlicht, Nachtweg und Etagentür nötig |
 
@@ -189,12 +189,15 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 |---|---|
 | 2 | Sleep → aus (Hard-Off) |
 | 3 | Abwesend (away) oder bei Eltern, ohne laufende Simulation, **oder** Raum nicht dunkel → aus (bei Eltern im Dunkeln läuft die Simulation, §5.6) |
-| 4–6 | Private Time, Homeoffice, Haushalt |
+| 4–6 | Private Time, Homeoffice, Haushalt (alle drei bleiben, Benni 15.12.) |
 | 7 | Anwesenheitssimulation |
 | 8 | Musik |
 | 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
 | 13 | Tagesphase mit Anlass- bzw. Jahreszeit-Ordner (Endpunkt) |
 
+- **Homeoffice und Haushalt bleiben** (Benni 15.12.), auch wenn sie gerade selten greifen. Ein späteres Neubauen wäre teurer als eine ruhende Regel.
+  - **Homeoffice:** Prisma-Wahrheit wie im Bestand (Homeoffice-Signal, zuhause, Werktag). Licht wie im Bestand: Deckenlicht kühlweiß (Bestand 5000 K).
+  - **Haushalt:** Es gibt heute **keinen Knopf** dafür. Benni deaktiviert stattdessen die ganze Light Policy. Neu: ein **Haushalt-Knopf** (Wandtablet, iPhone, Dashboard), der eine Prisma-Wahrheit „Haushalt aktiv“ setzt. Luma zeigt dann das Licht der Tagesphase, unabhängig von Theater-Mode und Medien. Endet per Knopf, bei Sleep oder „wirklich weg“ und spätestens nach einer einstellbaren Höchstdauer (Startwert 3 h), damit er nicht vergessen hängen bleibt.
 - **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Detailphasen, ab Werk erben die Detailphasen von ihrer Hauptphase (3–4–4–1, §5.0).
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
@@ -253,7 +256,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
 - **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder.
-- Benni will, dass sie läuft; warum sie im Bestand nie lief: BELEG.
+- Laut HA-Historie lief die Simulation im Bestand durchaus (Modus `presence_sim`, 28 Zeiträume in den 4 Wochen bis 15.12.). Die frühere Annahme „lief nie“ war falsch.
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
 - **Flur:** zwei Stufen **Wach** und **Nacht**, je eine Kelvin-Definition mit eigener Helligkeit (Anhalt: Nacht ~2700 K, Wach ~3500–4000 K), Auto-Off (Bestand 120 s). Nacht = Orientierungslicht während Sleep.
@@ -416,7 +419,7 @@ Jede Situation ist zugleich ein Abnahmefall (Simulation oder Replay). **✓** = 
 | S2 | Ankommen tagsüber, hell | Raum nicht dunkel → bleibt aus | ✓ |
 | S3 | Ankommen an einem trüben Nachmittag | Raum dunkel (<40 lx) → an | ✓ |
 | S4 | Rüber zu den Eltern, draußen dunkel | Anwesenheitssimulation läuft; bei Rückkehr ins WLAN sofort normales Licht | ✓ |
-| S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ (Simulation lief im Bestand nie: BELEG) |
+| S5 | Weggehen (away) | aus mit Ausschaltzeit; im Dunkeln und Zeitfenster Anwesenheitssimulation | ✓ |
 | S6 | Ankommen während die Simulation läuft | Simulation endet sofort, normale Auswertung (R12) | ✓ |
 | S7 | Wecken | Wecklicht-Verlauf (CCT), RGB über den Sonnenaufgang-Ordner; bei „wach“ Wecklicht aus, normale Regeln | ✓ |
 | S8 | Nachts zur Toilette | Bettschalter „an“ → Nachtweg-Lampen gedimmt; Flurbewegung → Flur-Nachtlicht, Nachtweg-Lampen nach 20 s aus; Rückweg: Flurbewegung → Nachtweg-Lampen 60 s an, dann Nachtweg beendet | ✓ |
