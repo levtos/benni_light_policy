@@ -1,6 +1,6 @@
 # Lastenheft Luma – gemeinsames Licht-Plugin für Kaleido
 
-> **Stand:** 15.12.2026 (Lichtquellen und Bildordner statt Farbpaletten, Theater-Mode), ergänzt um das ChatGPT-Material aus [#59](https://github.com/levtos/benni_light_policy/issues/59) · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
+> **Stand:** 15.12.2026 (Lichtquellen und Bildordner statt Farbpaletten, Theater-Mode, Tagesphasen M9.2 freigegeben), ergänzt um das ChatGPT-Material aus [#59](https://github.com/levtos/benni_light_policy/issues/59) · **Status:** Entwurf zur Durchsicht durch Benni · Agent: Claude (Opus)
 > **Was das ist:** Die Zusammenführung aller bisher getroffenen Licht-Entscheidungen in **einem** Dokument. Neu entschieden wird hier nichts. Wo sich Quellen widersprechen, gilt die jüngste Entscheidung von Benni. Das ist jeweils vermerkt.
 > **Name:** „Luma“ ist der Name aus dem Weltenbuch (`control/docs/herde/weltenbuch.md`) für das zusammengelegte Plugin aus Funkel und Pinsel (Kaleido K2). Eine technische Umbenennung von Repos ist damit nicht freigegeben.
 > **Ablage:** vorerst hier im Repo `benni_light_policy` (heutige Light Policy, Vorläufer von Funkel). Wenn das neue Luma-Repo entsteht, zieht das Dokument dorthin um.
@@ -76,7 +76,7 @@ Luma liest ausschließlich Prisma über die Consumer-API (KA K9). Vor dem Bau de
 
 | # | Wahrheit | Wofür | Bekannter Stand |
 |---|---|---|---|
-| E1 | Tagesphase, 12 Phasen in 4 Hauptphasen (Gruppierung voraussichtlich 3-4-4-1, M9.1; Entscheidung steht aus) | Helligkeit, Kelvin, Ordnerwahl, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) offen |
+| E1 | Tagesphase nach **M9.2** (freigegeben 15.12.): Hauptphase und Detailphase, 3–4–4–1 (§5.0) | Helligkeit, Kelvin, Ordnerwahl, Freigabe | [Prisma#266](https://github.com/levtos/prisma/issues/266) freigegeben, Umsetzung in Prisma offen |
 | E2 | Raum dunkel ja/nein, berechnet aus dem **Tageslichtanteil** = gemessene Helligkeit minus erwarteter Beitrag der eingeschalteten Lampen (Benni 14.12.); Hauptsensor Tablet, Rückfall Wohnzimmersensor, dann Außenschwellen; geglättet | Lux-Gate | beschlossen 08.12./14.12., Bau ungeprüft; **je Raum mit eigenem Sensor** (Wohnbereich, Flur) |
 | E3 | Außenhelligkeit | Rückfall für E2 | Bestand P4-64 D-1 |
 | E4 | Lichtgruppen (Mitglieder, an/aus, erreichbar) | Freigabe, Ausstieg bei Ausfall | beschlossen 07.12. (P36), Bau ungeprüft |
@@ -101,7 +101,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 | # | Stand | Befund |
 |---|---|---|
-| E1 Tagesphase | 🟡 | `day.phase` liefert 10 Phasen, nicht die beschlossenen 12 (Prisma#266 offen) |
+| E1 Tagesphase | 🟡 | `day.phase` liefert noch 10 Phasen nach dem alten Modell; M9.2 (Prisma#266, freigegeben 15.12.) ist noch nicht umgesetzt |
 | E2 Raum dunkel | ❌ | nur `outdoor.brightness` (hell/dunkel mit Hysterese). Neu nötig: Raum dunkel **je Raum** (Wohnbereich mit Tablet → Wohnzimmersensor → außen; Flur), aus dem **Tageslichtanteil** (Messwert minus Lampenbeitrag). Der Hysterese-Baustein ist vorhanden |
 | E3 Außenhelligkeit | ✅ | `outdoor.illuminance`, `outdoor.brightness` |
 | E4 Lichtgruppen | ❌ | keine Vorlage |
@@ -159,13 +159,27 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ### 4.4 Kelvin (SOLL, P36 Frage 8, AKTE-B5)
 - Vier mitgelieferte Stufen **2700 / 4000 / 5000 / 6500 K**, weitere frei anlegbar.
-- **Eine** Kelvin-Definition (Weißton je Tagesphase), ab Werk: morgens 6500, mittags 5000, nachmittags/abends 4000, nachts 2700 K. Unterphasen erben. Keine Varianten je Jahreszeit.
+- **Eine** Kelvin-Definition (Weißton je Tagesphase), ab Werk je Hauptphase: Morgen 6500, Tag 5000, Abend 4000, Nacht 2700 K. Detailphasen erben und sind einzeln änderbar. Keine Varianten je Jahreszeit. Folge der Gruppierung 3–4–4–1: Frühmorgen erbt 6500 K (Beginn frühestens 04:12), frühe Nacht erbt 4000 K. Bei der Abnahme prüfen (O28).
 - Eine Kelvin-Definition kann drei Arten haben (AKTE-B5): **statisch**, **gerichteter Verlauf** (z. B. Wecklicht: Start warm und dunkel, sanft hoch) und **Pendeln** in einem Bereich (Start, Ziel, Intervall, Übergang einstellbar). Die Entscheidung vom 08.12. legt nur fest, welche Definition ab Werk mitkommt (statisch je Tagesphase); den Pendelmodus hat sie nicht abgeschafft (Klarstellung aus CG Delta 2).
 - Kelvin und Helligkeit getrennt; Min/Max aus Gerätefähigkeit (BELEG, heute nicht begrenzt).
 
 ---
 
 ## 5. Regeln (wann leuchtet was)
+
+### 5.0 Tagesphasen (M9.2, freigegeben 15.12.2026, [Prisma#266](https://github.com/levtos/prisma/issues/266))
+
+| Hauptphase | Detailphasen |
+|---|---|
+| Morgen | Frühmorgen · Morgen · Spätmorgen |
+| Tag | Vormittag · Mittag · Nachmittag · später Nachmittag |
+| Abend | früher Abend · Abend · Spätabend · frühe Nacht |
+| Nacht | Nacht |
+
+- **Prisma berechnet** die Tagesphase astronomisch aus Sun2 (gleitende Mischung Sommer/Übergang/Winter). Luma liest Haupt- und Detailphase nur und rechnet nie selbst. Beispiele (Wuppertal): Frühmorgen beginnt übers Jahr zwischen 04:12 und 05:35, die Nacht zwischen 23:22 und 00:51.
+- **Die Tagesphase ist kein Hell/Dunkel-Signal.** Ob Licht nötig ist, entscheidet allein „Raum dunkel“ (§5.2). Die Tagesphase bestimmt nur, *wie* das Licht aussieht (Helligkeit, Kelvin, Freigabe der Gruppen).
+- **Unbekannte Tagesphase** (Prisma meldet `unknown`): Luma ändert nichts Neues an brennendem Licht und wertet neu aus, sobald die Phase wieder gültig ist (wie bei „Prisma kurz weg“, §6).
+- **Schlummer ändert die Tagesphase nie.** Waking hebt nur die Helligkeitsgrenze auf (§5.5).
 
 ### 5.1 Lichtwunsch und Prioritätskette (SOLL, Bestand F56)
 - **Anlass × Tagesphase → Lichtquelle oder Kelvin-Definition + freigegebene Lichtgruppen + Helligkeit.**
@@ -181,7 +195,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 | 9 / 10 / 11 / 12 | PS5 / Nintendo / TV inkl. Apple TV (Kino) / PC |
 | 13 | Tagesphase mit Anlass- bzw. Jahreszeit-Ordner (Endpunkt) |
 
-- **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Phasen, Unterphasen erben von ihrer Hauptphase.
+- **Helligkeit** kommt aus der Tagesphase: Helligkeitsprofil für alle 12 Detailphasen, ab Werk erben die Detailphasen von ihrer Hauptphase (3–4–4–1, §5.0).
 - **Freigabe ≠ an:** freigegebene Gruppen leuchten nur, wenn die Gates passen. Nicht mehr freigegebene Gruppen gehen aus, sofern keine andere gültige Regel sie braucht („keine gestrandeten Lampen“).
 - **Gruppen-Nudge:** relative Helligkeitskorrektur je Lichtgruppe (Richtwert −5 bis −10 %).
 - Lampen ohne Gruppe bleiben unberührt (Annahme aus P36).
@@ -227,7 +241,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
 - **Sleep:** Hard-Off für steuerbares Licht, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
 - **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
-- **Waking:** alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel.
+- **Waking:** hebt die tagesphasenabhängige Helligkeitsgrenze auf; erlaubt bis 255, das ist eine **Freigabe, kein Zwang** (M9.2-Freigabe 15.12.). Alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel.
 - **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
 - Der alte Wake-Up-Subentry (feste 6500 K, max. 30 s) wird abgelöst.
 
@@ -376,6 +390,7 @@ Altes bleibt bis zur verifizierten Ablösung als Rückfall bestehen.
 | O25 | **Idee Claude 15.12.: Kelvin als Kurve** mit 3–4 Stützwerten statt zwölf Stufen, gleitend über den Tag. Für Benni nicht kritisch. | Idee, später |
 | O26 | ~~Vorrang zweier Anlässe~~ **entschieden 15.12.:** einstellbare und erweiterbare Rangliste in den Luma-Einstellungen; ab Werk einzelne Tage > besondere Zeiträume > Jahreszeiten (§4.3) | erledigt |
 | O27 | ~~Name des dynamischen Modus~~ **entschieden 15.12.: „Immersiv“** (früher „Dynamisch“), weil sich seit dem Ordner-Konzept auch die Diashow bewegt | erledigt |
+| O28 | Kelvin- und Helligkeits-Standardwerte unter der Gruppierung 3–4–4–1 prüfen (Frühmorgen erbt Morgen, frühe Nacht erbt Abend, §4.4) | Abnahme, Standardwert |
 
 ---
 
