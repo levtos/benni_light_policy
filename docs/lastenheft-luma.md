@@ -178,7 +178,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 - **Prisma berechnet** die Tagesphase astronomisch aus Sun2 (gleitende Mischung Sommer/Übergang/Winter). Luma liest Haupt- und Detailphase nur und rechnet nie selbst. Beispiele (Wuppertal): Frühmorgen beginnt übers Jahr zwischen 04:12 und 05:35, die Nacht zwischen 23:22 und 00:51.
 - **Die Tagesphase ist kein Hell/Dunkel-Signal.** Ob Licht nötig ist, entscheidet allein „Raum dunkel“ (§5.2). Die Tagesphase bestimmt nur, *wie* das Licht aussieht (Helligkeit, Kelvin, Freigabe der Gruppen).
-- **Unbekannte Tagesphase** (Prisma meldet `unknown`): Luma ändert nichts Neues an brennendem Licht und wertet neu aus, sobald die Phase wieder gültig ist (wie bei „Prisma kurz weg“, §6).
+- **Unbekannte Tagesphase** (Prisma meldet `unknown`): An brennendem Licht ändert Luma nichts. Muss Licht neu angehen (Raum wird dunkel, Taster, Ankunft), nimmt Luma die **letzte gültige Tagesphase**, damit die Wohnung nicht dunkel bleibt (Teufelsadvokat 5, 15.12.). Sobald die Phase wieder gültig ist, wird neu ausgewertet.
 - **Schlummer ändert die Tagesphase nie.** Waking hebt nur die Helligkeitsgrenze auf (§5.5).
 
 ### 5.1 Lichtwunsch und Prioritätskette (SOLL, Bestand F56)
@@ -210,6 +210,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Gate richtet sich nach **Raum dunkel** (E2): an unter **40 lx**, aus über **90 lx**.
 - Einschalten sofort; ausschalten erst, wenn mindestens **15 min** an **und** **5 min am Stück** hell.
 - Rückfall bei Sensorausfall: Außenschwellen (Winter 250/400, Frühling/Herbst 350/500, Sommer 400/550 lx).
+- Eingemessen wird der Lampenbeitrag **in Weiß bei der jeweiligen Helligkeit**. Farbiges Licht ergibt weniger Lux, es wird also eher zu viel abgezogen: Der Raum gilt dann eher als dunkel, und das Licht bleibt an. Das ist die sichere Richtung (Teufelsadvokat 10, 15.12.).
 - Henne-Ei-Schutz (Benni 14.12.): Prisma rechnet mit dem **Tageslichtanteil**, also Messwert minus erwarteter Beitrag der gerade eingeschalteten Lampen (je Lampe/Gruppe und Helligkeit eingemessen, §7.1). Eingeschaltetes Licht schaltet sich so nicht selbst aus. Das ersetzt die frühere Krücke „Aus-Schwelle = An-Schwelle + Beitrag + Reserve“.
 - **Rollo wird nicht herausgerechnet:** Ein heruntergefahrenes Rollo macht den Raum wirklich dunkler, also darf Licht angehen. Der Rollostand erscheint nur als Erklärung in der Warum-Ansicht („Raum dunkel, Rollo unten“), nicht in der Rechnung.
 - Wetterregel R10 entfällt.
@@ -218,7 +219,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - **Quelle-Standard, Titel überschreibt:** Jede Quelle (PS5, Nintendo, PC, Apple TV/TV, **HomePods/Musik**, künftige) hat einen einstellbaren Standard mit vier Wahlen (Benni 15.12.): *Standard* (die normale Kette läuft weiter, am Ende der Anlass- bzw. Jahreszeit-Ordner), *Theater-Mode* (Wohnzimmer dunkel, Bias Light bleibt an), *Ordner X* (ein bestimmter Bildordner, z. B. für ein Spiel mit farblosem Bild) oder *Immersiv* (Screen Harmony live, §9; O9 = A). Ein Titel kann eine eigene Wahl bekommen; neue Titel erben automatisch den Quellen-Standard. Prisma liefert dafür nur die Wahrheit (aktives Gerät, Titel bzw. Spiel), die Wahl je Titel ist Luma-Einstellung.
 - Die Titelliste lebt in der **Katalogpflege in Prisma**, nicht in Luma.
 - Keine Vorbelegung: Standardwerte setzt Benni bei der Einrichtung; bis dahin läuft die normale Kette, in der Einrichtung als offen sichtbar.
-- Quellenreihenfolge bleibt PS5 > Nintendo > TV > PC.
+- **Welche Quelle gerade zählt, entscheidet allein Prisma** (`media.lead_device`, führendes Mediengerät). Luma führt keine eigene Medien-Rangfolge mehr (Teufelsadvokat 4, 15.12.); die Zeilen Musik und PS5/Nintendo/TV/PC in §5.1 gelten nur für das jeweils führende Gerät. Live-Befund 15.12.: Bei Apple-TV-Wiedergabe meldet Prisma heute `unknown` → [Prisma#285](https://github.com/levtos/prisma/issues/285).
 - Raum nicht dunkel (Prio 3) schlägt alles ab Prio 4, auch Gaming und Kino.
 - **Theater-Mode läuft auch bei anwesenden Eltern** (Eltern-Sperre gestrichen). Wer Licht braucht, drückt „an“.
 - **Kino × manuell = Option C:** Kino schaltet nur von der Automatik gesteuerte Lampen aus; manuell eingeschaltete bleiben an.
@@ -231,7 +232,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 - Die manuelle Ausnahme gehört zum gespeicherten Zustand von Luma und **übersteht einen Neustart**; sie endet nur durch die drei Ereignisse oben. Das ist kein Wiederaufleben des alten `manual_off`-Merkers (P4-64 hat diesen Mechanismus gestrichen), sondern derselbe Zustand im neuen Speicher (K4/K7). Beim Neustart wird kein alter Lampenbefehl abgespielt (Widerspruch aus CG Delta 3 aufgelöst; Grundlage: Benni 07.12. „manueller Zustand bleibt, endet durch Sleep oder echtes Weggehen“).
 - **Herkunft noch unklar** (Prisma meldet „unknown“, solange die Zuordnung läuft): Auf dieser einen Lampe überstimmt Luma nichts automatisch. Korrigiert Prisma die Herkunft nachträglich, wird das berücksichtigt, ohne eine berechtigte manuelle Ausnahme versehentlich zu löschen. Eine fehlgeschlagene Herkunftsanmeldung wird als Fehler protokolliert; ein danach bestätigtes „manuell“ gilt als manuell (KA K6).
 - Bei laufendem Farbwechsel steigt **nur die betroffene Lampe** aus und kommt nach Ende der Ausnahme wieder rein. Ausgefallene Lampe: draußen, solange Prisma „nicht erreichbar“ meldet. Sind alle draußen, endet der Ablauf.
-- **Raumtaster** (Wohnzimmer, Küche, Schlafzimmer, Bad): zwei Tasten, wirken nur im eigenen Raum.
+- **Raumtaster** (Wohnzimmer, Küche, Schlafbereich, Bad): zwei Tasten, wirken auf **ihre zugeordneten Lichtgruppen** (offener Loft: der Schlafbereich ist eine Lichtgruppe, kein Raum; Teufelsadvokat 6, 15.12.). „Raum dunkel“ kommt für den ganzen Loft aus dem Wohnbereich.
   - **„an“ kurz:** startet die reguläre Lichtlogik des Raums (Lichtwunsch der aktuellen Tagesphase), **unabhängig** von Raum dunkel, Gruppenfreigabe und Theater-Mode. Hält bis „aus“. Ist **kein Wach-Signal**.
   - **Schlafbeginn beendet die Überstimmung** (Benni 13.12., O1 = B): Wer abends „an“ gedrückt hat und mit dem Bettschalter schlafen geht, bekommt wie gewohnt Hard-Off.
   - **„an“ während Sleep = Nachtweg** (Benni 13.12., verfeinert 14.12.): kein Wach-Signal, Sleep bleibt bestehen. Gedacht für den Weg Bett → Küche → Flur → Bad und zurück. Ersetzt die Folge aus Frage 2 vom 08.12. („bei Sleep gilt das Helligkeitsprofil der Nacht-Phase“).
@@ -246,6 +247,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
 
 ### 5.5 Schlaf und Wecken (SOLL, P4-64, F56 F3)
 - **Sleep:** Hard-Off für steuerbares Licht **beim Schlafbeginn**, auch gegen manuelle Bedienung und gegen eine vorher gesetzte Raumtaster-Überstimmung. Es wird nicht die ganze Nacht durchgesetzt: Was Benni danach von Hand einschaltet, bleibt als manuelle Ausnahme an (Benni 15.12.). Während Sleep holt „an“ das Nachtlicht mit Timer (§5.4). Ausnahme: ereignisgebundenes, gedimmtes Orientierungslicht mit Auto-Off (Flur).
+- **Bettschalter:** Was er bedeutet (Schlafbeginn, Nachtweg, Aufwachen), legt **Schlummer** fest; Luma liest nur die Folgen (Sleep, Taster-Ereignis). Wird mit dem Schlummer-Lastenheft geprüft (Teufelsadvokat 11, 15.12.).
 - **Pre-Sleep ist neutral** (normale Kette). Der Bestandscode behandelt `provisional_sleep` wie Sleep: muss angepasst werden.
 - **Waking:** hebt die tagesphasenabhängige Helligkeitsgrenze auf; erlaubt bis 255, das ist eine **Freigabe, kein Zwang** (M9.2-Freigabe 15.12.). Alle dafür definierten Lampen gehen an (Bestand: Deckenlampe Wohnzimmer). CCT-Gruppen spielen das Wecklicht (Kelvin-Verlauf), RGB-Gruppen spielen einen **Sonnenaufgang-Ordner** (Benni 15.12.: Farben wandern von Dunkelrot über Orange zu Weiß; Helligkeit steigt weiter nach der Regel, Waking-Freigabe bis 255) mit sanftem Einschalten. Eine eigene Wecklicht-Farblogik entfällt. Waking ignoriert Raum dunkel, auch an einem hellen Sommermorgen (Prio 2b, Benni 15.12.).
 - **Awake:** Wecklicht aus, danach normale Auswertung mit Lux-Regel.
@@ -259,7 +261,7 @@ Geprüft wurden die mitgelieferten Prisma-Vorlagen (`examples/*.json`) und der C
   - **Anwesenheit unklar:** Es gilt der letzte gültige Anwesenheitskontext; alle anderen Regeln laufen normal weiter.
   - **Simulationsvertrag unklar:** Eine laufende Simulation läuft höchstens bis zum Ende ihres Zeitfensters weiter, eine neue startet nicht.
 - **Nur abends (Benni 15.12.):** Die Simulation läuft ab Dunkelheit bis zur Schlafenszeit des nachgespielten Abends, nie morgens. Morgens schläft Benni oder ist weg, und dann ist es meist hell; ein Licht am Morgen ergibt kein glaubwürdiges Bild.
-- **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder.
+- **Nachspielen statt Regelwerk (Benni 15.12., Richtung beschlossen):** Die Simulation spielt einen echten Abend nach, an dem Benni zuhause war (aufgezeichneter Lichtablauf von damals). Die Farben kann ein Bildordner liefern, z. B. ein „Fernsehabend“ (früher O17). Wie lange und wie viele Abende aufgezeichnet werden und wie ein Abend ausgewählt wird, ist technisch und wird beim Ausarbeiten entschieden. Datenschutz: aufgezeichnet wird nur der Lichtablauf, keine Bilder. Festlegungen (Teufelsadvokat 8, 15.12.): Es werden nur Abende mit sichtbarem Licht ausgewählt; Abschnitte im Theater-Mode werden durch den „Fernsehabend“-Ordner ersetzt, damit die Wohnung nicht leer wirkt. Der Ablauf wird am **Beginn der Dunkelheit** ausgerichtet, nicht an der Uhrzeit. Helligkeit und Farben kommen hier ausnahmsweise aus der Aufzeichnung bzw. dem Ordner, nicht aus der Tagesphase.
 - Laut HA-Historie lief die Simulation im Bestand durchaus (Modus `presence_sim`, 28 Zeiträume in den 4 Wochen bis 15.12.). Die frühere Annahme „lief nie“ war falsch.
 
 ### 5.7 Flur und Bad (SOLL, F56 F3)
