@@ -30,9 +30,16 @@ def test_lux_gate_bright_closes():
 
 
 def test_lux_gate_hysteresis_holds_between_thresholds():
-    # Winter: dark=250, bright=400. 300 liegt dazwischen → prev halten.
-    assert P.lux_gate(300, C.SEASON_WINTER, True, day_state_known=True) is True
-    assert P.lux_gate(300, C.SEASON_WINTER, False, day_state_known=True) is False
+    # Winter: dark=300, bright=500. 400 liegt dazwischen → prev halten.
+    for held in (300, 400, 499):
+        assert P.lux_gate(held, C.SEASON_WINTER, True, day_state_known=True) is True
+        assert P.lux_gate(held, C.SEASON_WINTER, False, day_state_known=True) is False
+    assert P.lux_gate(500, C.SEASON_WINTER, True, day_state_known=True) is False
+
+
+def test_lux_gate_gloomy_winter_afternoon_opens():
+    # Referenzfall 14.12.2026: 255 lx außen war schon zu dunkel → Licht an.
+    assert P.lux_gate(255, C.SEASON_WINTER, False, day_state_known=True) is True
 
 
 def test_lux_gate_day_state_unknown_closes():
@@ -45,7 +52,7 @@ def test_lux_gate_lux_unavailable_holds_prev():
 
 
 def test_lux_gate_seasonal_threshold_differs():
-    # Sommer dark=400: 380 → an. Winter dark=250: 380 → (zwischen 250/400) hält prev.
+    # Sommer dark=400: 380 → an. Winter dark=300: 380 → (zwischen 300/500) hält prev.
     assert P.lux_gate(380, C.SEASON_SUMMER, None, day_state_known=True) is True
     assert P.lux_gate(380, C.SEASON_WINTER, False, day_state_known=True) is False
 

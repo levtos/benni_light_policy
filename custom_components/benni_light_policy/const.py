@@ -368,7 +368,8 @@ DEFAULT_LUX_THRESHOLDS: Final[dict[str, tuple[int, int]]] = {
     SEASON_SPRING: (350, 500),
     SEASON_SUMMER: (400, 550),
     SEASON_AUTUMN: (350, 500),
-    SEASON_WINTER: (250, 400),
+    # 255 lx outside was already too dark (Benni, 2026-12-14, PR #58).
+    SEASON_WINTER: (300, 500),
 }
 
 # Brightness pro Phase/Kontext (Lastenheft §7.1).
